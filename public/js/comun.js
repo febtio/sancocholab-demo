@@ -135,10 +135,19 @@ function montarAsistente() {
     <div class="hilo" aria-live="polite"><div class="burbuja">¡Hola! ¿Qué quieres saber? Puedo ayudarte a inscribirte, encontrar proyectos o apoyar a la fundación.</div></div>
     <form><label class="sr" for="preg">Tu pregunta</label><input id="preg" maxlength="400" placeholder="Escribe tu pregunta…" autocomplete="off" required>
     <button class="btn peq" aria-label="Enviar">→</button></form>`;
-  document.body.append(btn, caja);
+  // Fondo oscuro (solo se ve en celular): bloquea la página mientras el chat está abierto
+  const fondo = document.createElement('div');
+  fondo.className = 'asistente-fondo';
+  document.body.append(fondo, btn, caja);
   const hilo = caja.querySelector('.hilo');
-  const alternar = () => { caja.classList.toggle('oculto'); if (!caja.classList.contains('oculto')) caja.querySelector('input').focus(); };
+  const alternar = () => {
+    const abierto = caja.classList.toggle('oculto') === false;
+    document.body.classList.toggle('chat-abierto', abierto);
+    if (abierto) caja.querySelector('input').focus();
+  };
   btn.addEventListener('click', alternar);
+  fondo.addEventListener('click', alternar);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !caja.classList.contains('oculto')) alternar(); });
   caja.querySelector('header button').addEventListener('click', alternar);
   caja.querySelector('form').addEventListener('submit', async (e) => {
     e.preventDefault();
