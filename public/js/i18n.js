@@ -91,6 +91,7 @@ const EN = {
   // Contacto
   '¿Cómo quieres': 'How would you like', 'sumarte?': 'to join?', 'Elige una opción y cuéntanos un poco. La coordinación te responde.': 'Choose an option and tell us a little. Our coordination team will reply.',
   'Toca una opción y déjanos tus datos. La coordinación te responde.': 'Tap an option and leave your details. Our coordination team will reply.', 'Tus datos': 'Your details', 'Listo': 'Done', 'Cerrar': 'Close',
+  '¿Prefieres escribirnos directo?': 'Prefer to write to us directly?',
   'Me interesa': "I'm interested in", 'Ser voluntario': 'Volunteer', 'Pon tus manos en las ollas y actividades': 'Lend a hand at kitchens and activities',
   'En un programa de la fundación': 'For a foundation program', 'Donar': 'Donate', 'Dinero, mercados o materiales': 'Money, groceries or supplies',
   'Ser aliado': 'Become a partner', 'Empresas y organizaciones': 'Companies and organizations', 'Otra cosa': 'Something else', 'Preguntas, ideas o propuestas': 'Questions, ideas or proposals',

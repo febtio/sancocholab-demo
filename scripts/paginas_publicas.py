@@ -203,7 +203,7 @@ PAGINAS["contacto.html"] = ("Contacto", "Súmate a SancochoLab: voluntariado, in
     <h1 class="titulo-grande">¿Cómo quieres<br>sumarte?</h1>
     <p>Toca una opción y déjanos tus datos. La coordinación te responde.</p>
     <div class="opciones" role="radiogroup" aria-label="Me interesa" id="opciones"></div>
-    <div class="canales">
+    <div class="canales"><div class="canales-tit">¿Prefieres escribirnos directo?</div>
       <div class="canal"><span class="icono" data-i="telefono"></span>[WhatsApp de la fundación]</div>
       <div class="canal"><span class="icono" data-i="correo"></span>[Correo de la fundación]</div>
       <div class="canal"><span class="icono" data-i="instagram"></span>[Instagram de la fundación]</div>
@@ -211,9 +211,9 @@ PAGINAS["contacto.html"] = ("Contacto", "Súmate a SancochoLab: voluntariado, in
   </div>
   <dialog class="ventana" id="ventana" aria-labelledby="titulo-ventana">
     <header class="ventana-cab">
-      <button type="button" class="ventana-cerrar" id="cerrar" aria-label="Cerrar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
       <span class="icono" id="icono-ventana"></span>
-      <div><div class="form-titulo">Tus datos</div><h2 id="titulo-ventana">Ser voluntario</h2></div>
+      <div class="ventana-tit"><div class="form-titulo">Tus datos</div><h2 id="titulo-ventana">Ser voluntario</h2></div>
+      <button type="button" class="ventana-cerrar" id="cerrar" aria-label="Cerrar" title="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </header>
   <div class="ventana-cuerpo" id="caja">
     <form id="f" class="form" novalidate>
@@ -250,7 +250,10 @@ $('#sel-programa').innerHTML = progs.map((p) => `<option>${esc(p.nombre)}</optio
 const ventana = $('#ventana');
 const abrir = () => { if (!ventana.open) { ventana.showModal(); document.body.classList.add('sin-scroll'); } };
 const cerrar = () => ventana.close();
-ventana.addEventListener('close', () => document.body.classList.remove('sin-scroll'));
+ventana.addEventListener('close', () => {
+  document.body.classList.remove('sin-scroll');
+  $$('#opciones input').forEach((i) => (i.checked = false));
+});
 $('#cerrar').addEventListener('click', cerrar);
 function elegir(v) {
   const o = OPC.find((x) => x[0] === v) || OPC[0];
