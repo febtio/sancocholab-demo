@@ -16,6 +16,9 @@ export async function api(ruta, { metodo = 'GET', datos, form } = {}) {
   if (!r.ok) {
     const e = new Error((cuerpo && cuerpo.error) || 'Error de conexión.');
     e.estado = r.status;
+    if (r.status === 401 && location.pathname.startsWith('/app/') && ruta !== '/auth/yo') {
+      location.href = '/entrar.html?expiro=1&volver=' + encodeURIComponent(location.pathname + location.search);
+    }
     throw e;
   }
   return cuerpo;
@@ -78,6 +81,7 @@ export function montarSitio() {
       </nav>
       <div class="acciones">
         <a class="miembros" href="/entrar.html">Miembros</a>
+        <a class="sesion oculto" href="/app/" title="Ir a mi panel"><span class="avatar"></span><span class="sesion-txt"><small>Mi panel</small><b></b></span></a>
         <a class="btn rojo" href="/apoyanos.html">Apóyanos</a>
       </div>
       </div>
@@ -115,6 +119,7 @@ export function montarSitio() {
   if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) pie.querySelector('.pie-app').remove();
   montarAsistente();
   conectarSelector(enc);
+  mostrarSesion(enc);
   iniciarIdioma();
 }
 
@@ -232,4 +237,27 @@ export function prepararApp(boton, ayuda) {
       : (en ? 'Open your browser menu (⋮) and choose “Install app” or “Add to Home screen”.' : 'Abre el menú del navegador (⋮) y elige “Instalar app” o “Agregar a pantalla principal”.');
     ayuda.classList.remove('oculto');
   });
+}
+
+// Si hay una sesión abierta, el enlace "Miembros" se cambia por un indicador discreto con el nombre
+async function mostrarSesion(enc) {
+  try {
+    const r = await fetch('/api/auth/yo', { credentials: 'same-origin' });
+    const { usuario } = await r.json();
+    if (!usuario) return;
+    const nombre = usuario.nombre.split(' ')[0];
+    const ini = usuario.nombre.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+    const s = enc.querySelector('.sesion');
+    s.querySelector('.avatar').textContent = ini;
+    s.querySelector('b').textContent = nombre;
+    s.setAttribute('aria-label', 'Sesión abierta: ' + usuario.nombre + '. Ir a mi panel');
+    s.classList.remove('oculto');
+    enc.querySelector('.miembros').classList.add('oculto');
+    enc.classList.add('con-sesion');
+    // En celular: solo el círculo con las iniciales, junto al selector de idioma
+    const mini = document.createElement('a');
+    mini.className = 'sesion-mini'; mini.href = '/app/'; mini.textContent = ini;
+    mini.title = 'Ir a mi panel'; mini.setAttribute('aria-label', s.getAttribute('aria-label'));
+    enc.querySelector('.idioma').before(mini);
+  } catch {}
 }

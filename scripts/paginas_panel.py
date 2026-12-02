@@ -334,7 +334,7 @@ async function cargar() {
     <div class="fila-acc" style="justify-content:space-between"><h1>${todos ? 'Todos los proyectos' : 'Mis proyectos'}</h1><button class="btn" id="nuevo">+ Nuevo proyecto</button></div>
     ${d.puede_revisar ? `<div class="fila-acc"><a class="btn peq ${todos ? 'sec' : ''}" href="/app/proyectos.html">Mis proyectos</a><a class="btn peq ${todos ? '' : 'sec'}" href="/app/proyectos.html?todos=1">Todos (revisión)</a></div>` : ''}
     <p class="nota" style="margin:0">Flujo: borrador → enviado a revisión → coordinación publica o devuelve con comentarios.</p>
-    ${d.proyectos.length ? `<div class="tarjeta tabla-caja"><table><thead><tr><th>Proyecto</th><th>Tema</th><th>Autor</th><th>Estado</th><th>Actualizado</th></tr></thead><tbody>
+    ${d.proyectos.length ? `<div class="tarjeta tabla-caja"><table class="lista-proy"><thead><tr><th>Proyecto</th><th>Tema</th><th>Autor</th><th>Estado</th><th>Actualizado</th></tr></thead><tbody>
       ${d.proyectos.map((p) => `<tr><td><a href="/app/proyecto.html?id=${p.id}"><b>${esc(p.titulo)}</b></a></td><td>${esc(p.tema)}</td><td>${esc(p.autor_nombre || '')}</td>
       <td>${estado(p.estado, d.estados)}</td><td>${fecha(p.actualizado_en)}</td></tr>`).join('')}</tbody></table></div>`
       : '<div class="vacio">Todavía no hay proyectos. ¡Crea el primero!</div>'}`;
@@ -515,10 +515,10 @@ async function cargar() {
   const d = await api('/usuarios');
   const opRol = (sel) => Object.entries(d.roles).map(([k, r]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(r.nombre)}</option>`).join('');
   C.innerHTML = `<div class="fila-acc" style="justify-content:space-between"><h1>Usuarios y roles</h1><button class="btn" id="nuevo">+ Nuevo usuario</button></div>
-    <section class="tarjeta"><h2 style="font-size:22px;margin-bottom:8px">Qué puede hacer cada rol</h2>
-      ${Object.values(d.roles).map((r) => `<p style="margin:6px 0"><b>${esc(r.nombre)}:</b> ${esc(r.descripcion)}</p>`).join('')}</section>
+    <details class="tarjeta roles-info"${matchMedia('(max-width: 700px)').matches ? '' : ' open'}><summary>Qué puede hacer cada rol</summary>
+      ${Object.values(d.roles).map((r) => `<p style="margin:6px 0"><b>${esc(r.nombre)}:</b> ${esc(r.descripcion)}</p>`).join('')}</details>
     <div id="msj"></div>
-    <div class="tarjeta tabla-caja"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>
+    <div class="tarjeta tabla-caja"><table class="lista-usu"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>
       ${d.usuarios.map((u) => `<tr><td><b>${esc(u.nombre)}</b></td><td>${esc(u.correo)}</td>
         <td><select data-rol="${u.id}" aria-label="Rol de ${esc(u.nombre)}">${opRol(u.rol)}</select></td>
         <td>${u.activo ? '<span class="estado aprobado">Activo</span>' : '<span class="estado cancelada">Inactivo</span>'}</td>

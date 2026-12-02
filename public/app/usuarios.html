@@ -25,10 +25,10 @@ async function cargar() {
   const d = await api('/usuarios');
   const opRol = (sel) => Object.entries(d.roles).map(([k, r]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(r.nombre)}</option>`).join('');
   C.innerHTML = `<div class="fila-acc" style="justify-content:space-between"><h1>Usuarios y roles</h1><button class="btn" id="nuevo">+ Nuevo usuario</button></div>
-    <section class="tarjeta"><h2 style="font-size:22px;margin-bottom:8px">Qué puede hacer cada rol</h2>
-      ${Object.values(d.roles).map((r) => `<p style="margin:6px 0"><b>${esc(r.nombre)}:</b> ${esc(r.descripcion)}</p>`).join('')}</section>
+    <details class="tarjeta roles-info"${matchMedia('(max-width: 700px)').matches ? '' : ' open'}><summary>Qué puede hacer cada rol</summary>
+      ${Object.values(d.roles).map((r) => `<p style="margin:6px 0"><b>${esc(r.nombre)}:</b> ${esc(r.descripcion)}</p>`).join('')}</details>
     <div id="msj"></div>
-    <div class="tarjeta tabla-caja"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>
+    <div class="tarjeta tabla-caja"><table class="lista-usu"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>
       ${d.usuarios.map((u) => `<tr><td><b>${esc(u.nombre)}</b></td><td>${esc(u.correo)}</td>
         <td><select data-rol="${u.id}" aria-label="Rol de ${esc(u.nombre)}">${opRol(u.rol)}</select></td>
         <td>${u.activo ? '<span class="estado aprobado">Activo</span>' : '<span class="estado cancelada">Inactivo</span>'}</td>

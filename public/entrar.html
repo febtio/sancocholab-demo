@@ -94,6 +94,10 @@
     $('[name=clave]').focus();
   });
   iniciarIdioma();
+  const qs = new URLSearchParams(location.search);
+  const destino = () => { const v = qs.get('volver'); return v && v.startsWith('/app/') ? v : '/app/'; };
+  try { if ((await api('/auth/yo')).usuario) location.replace(destino()); } catch {}
+  if (qs.get('expiro')) mensaje($('#msj'), 'Tu sesión se cerró por inactividad. Entra de nuevo.', 'info');
   $('#f').addEventListener('submit', async (e) => {
     e.preventDefault();
     const b = e.target.querySelector('button');
