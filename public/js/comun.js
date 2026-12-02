@@ -141,13 +141,11 @@ function montarAsistente() {
   });
 }
 
-// Tarjeta de proyecto (usada en inicio y en proyectos)
+// Tarjeta de proyecto compacta (usada en inicio y en proyectos)
 const TONOS = ['#A70D3C', '#DF3131', '#323232', '#7d0a2d'];
 export function tarjetaProyecto(p, i = 0) {
-  return `<a class="tarjeta-p" href="/proyecto.html?id=${p.id}" style="background:${TONOS[i % 4]}">
-    ${p.portada ? `<img src="${esc(p.portada)}" alt="" loading="lazy">` : ''}
-    <span class="etiqueta">${esc(p.tema)}</span>
-    <h3>${esc(p.titulo)}</h3>
-    ${p.anio ? `<span>${esc(p.anio)}</span>` : ''}
+  return `<a class="mini-p" href="/proyecto.html?id=${p.id}">
+    <div class="mini-img" style="background:${TONOS[i % 4]}">${p.portada ? `<img src="${esc(p.portada)}" alt="" loading="lazy">` : ''}</div>
+    <div class="mini-txt"><span class="etiqueta">${esc(p.tema)}</span><h3>${esc(p.titulo)}</h3>${p.anio ? `<small>${esc(p.anio)}</small>` : ''}</div>
   </a>`;
 }

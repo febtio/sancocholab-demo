@@ -33,7 +33,7 @@
   </section>
 
   <div class="cinta-caja" aria-hidden="true">
-    <div class="cinta"><span>Ollas comunitarias ✺ Formación ✺ Voluntariado ✺ Juventudes ✺ Arte y cultura ✺</span><span>Ollas comunitarias ✺ Formación ✺ Voluntariado ✺ Juventudes ✺ Arte y cultura ✺</span></div>
+    <div class="cinta"><span>Ollas comunitarias<b></b>Formación<b></b>Voluntariado<b></b>Juventudes<b></b>Arte y cultura<b></b>Huerta<b></b>Comunidad<b></b>Ollas comunitarias<b></b>Formación<b></b>Voluntariado<b></b>Juventudes<b></b>Arte y cultura<b></b>Huerta<b></b>Comunidad<b></b></span><span>Ollas comunitarias<b></b>Formación<b></b>Voluntariado<b></b>Juventudes<b></b>Arte y cultura<b></b>Huerta<b></b>Comunidad<b></b>Ollas comunitarias<b></b>Formación<b></b>Voluntariado<b></b>Juventudes<b></b>Arte y cultura<b></b>Huerta<b></b>Comunidad<b></b></span></div>
   </div>
 
   <section class="seccion">
@@ -53,8 +53,15 @@
   </section>
 
   <section class="seccion">
-    <div class="cont cabeza"><h2 class="titulo-grande">Lo que<br>se cocina</h2><a class="mayus" href="/proyectos.html" style="font-family:var(--titular);font-size:16px">Ver todos los proyectos →</a></div>
-    <div class="carrusel" id="proyectos"></div>
+    <div class="cont cocina">
+      <div class="cocina-intro">
+        <div class="antetitulo">Hecho por la comunidad</div>
+        <h2 class="titulo-grande">Lo que<br>se cocina</h2>
+        <p>Proyectos creados por jóvenes y miembros de SancochoLab: arte, cultura, huerta y comunidad.</p>
+        <a class="btn sec" href="/proyectos.html">Ver todos los proyectos</a>
+      </div>
+      <div class="cocina-grid" id="proyectos"></div>
+    </div>
   </section>
 
   <section class="seccion vino">
@@ -92,7 +99,7 @@
         <span class="meta">${esc(p.meta || '')}</span>
         <span class="flecha" aria-hidden="true">→</span>
       </a>`).join('');
-    $('#proyectos').innerHTML = d.proyectos.map(tarjetaProyecto).join('') || '<p class="cont">Pronto verás aquí los proyectos de la comunidad.</p>';
+    $('#proyectos').innerHTML = d.proyectos.slice(0, 4).map(tarjetaProyecto).join('') || '<p class="cont">Pronto verás aquí los proyectos de la comunidad.</p>';
   } catch (e) {
     console.error(e);
   }
