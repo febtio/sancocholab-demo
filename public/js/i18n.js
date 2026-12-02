@@ -51,6 +51,7 @@ const EN = {
   'Cocinar, crear, aprender o dar una mano: cada programa es una puerta de entrada a la comunidad. Elige el tuyo.': 'Cook, create, learn or lend a hand: every program is a doorway into the community. Choose yours.',
   'Elige': 'Choose', 'el programa que te mueve': 'the program that moves you', 'Inscríbete': 'Sign up', 'en un formulario de un minuto': 'with a one-minute form',
   'Te contactamos': 'We get in touch', 'la coordinación te escribe': 'our coordination team writes to you',
+  'Cómo funciona': 'How it works', 'un programa': 'a program', 'en un minuto': 'in one minute', 'La coordinación': 'Our team', 'te escribe': 'writes to you',
   'Quiero inscribirme': 'I want to sign up', 'Tengo una pregunta': 'I have a question',
   // Proyectos
   'Proyectos de la comunidad': 'Community projects', 'Proyectos creados por jóvenes y miembros de SancochoLab. Busca por tema, nombre o territorio.': 'Projects created by young people and members of SancochoLab. Search by topic, name or area.',

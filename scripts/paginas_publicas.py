@@ -59,10 +59,13 @@ PAGINAS["programas.html"] = ("Programas", "Programas gratuitos de SancochoLab: o
   <div class="antetitulo">Participa · todo es gratis</div>
   <h1 class="titulo-grande">Encuentra tu lugar<br>en la olla</h1>
   <p>Cocinar, crear, aprender o dar una mano: cada programa es una puerta de entrada a la comunidad. Elige el tuyo.</p>
-  <div class="pasos-inscripcion">
-    <div class="paso"><i>1</i><div><b>Elige</b><span>el programa que te mueve</span></div></div>
-    <div class="paso"><i>2</i><div><b>Inscríbete</b><span>en un formulario de un minuto</span></div></div>
-    <div class="paso"><i>3</i><div><b>Te contactamos</b><span>la coordinación te escribe</span></div></div>
+  <div class="como-funciona" aria-label="Cómo funciona">
+    <span class="cf-tit">Cómo funciona</span>
+    <ol class="cf-pasos">
+      <li><span class="cf-ico" data-i="puntero"></span><span><b>Elige</b> un programa</span></li>
+      <li><span class="cf-ico" data-i="lapiz"></span><span><b>Inscríbete</b> en un minuto</span></li>
+      <li><span class="cf-ico" data-i="mensaje"></span><span><b>La coordinación</b> te escribe</span></li>
+    </ol>
   </div>
 </section>
 <section class="cont" style="padding-bottom:64px" id="lista" aria-live="polite"></section>
@@ -73,12 +76,14 @@ const VIS = [
   [/volunt/i, 'corazon', 'linear-gradient(135deg,#323232,#141414)'],
   [/forma/i, 'libro', 'linear-gradient(135deg,#7d0a2d,#4a0619)'],
 ];
+$$('.cf-ico').forEach((e) => (e.innerHTML = icono(e.dataset.i)));
+$$('.cf-ico').forEach((e) => (e.innerHTML = icono(e.dataset.i)));
 const d = await api('/publico/programas');
 $('#lista').innerHTML = d.programas.map((p, i) => {
   const [, ic, fondo] = VIS.find(([re]) => re.test(p.nombre)) || VIS[i % 4];
   const chips = [p.costo && `<span class="chip dest">${icono('check')}${esc(p.costo)}</span>`, p.duracion && `<span class="chip">${icono('calendario')}${esc(p.duracion)}</span>`, (() => { const m = (p.meta || '').replace(p.duracion || '\u0000', '').replace(/^\s*·\s*|\s*·\s*$/g, '').trim(); return m && `<span class="chip">${esc(m)}</span>`; })()].filter(Boolean).join('');
   return `<article class="programa" id="p${p.id}">
-    <div class="programa-vis" style="background:${fondo}"><span class="n">${String(i + 1).padStart(2, '0')}</span><div class="circulo">${icono(ic)}</div></div>
+    <div class="programa-vis" style="background:${fondo}"><div class="circulo">${icono(ic)}</div></div>
     <div class="programa-txt">
       <h2>${esc(p.nombre)}</h2>
       <p>${esc(p.descripcion)}</p>
