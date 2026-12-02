@@ -20,7 +20,7 @@
   <div>
     <div class="antetitulo">Contacto</div>
     <h1 class="titulo-grande">¿Cómo quieres<br>sumarte?</h1>
-    <p>Elige una opción y cuéntanos un poco. La coordinación te responde.</p>
+    <p>Toca una opción y déjanos tus datos. La coordinación te responde.</p>
     <div class="opciones" role="radiogroup" aria-label="Me interesa" id="opciones"></div>
     <div class="canales">
       <div class="canal"><span class="icono" data-i="telefono"></span>[WhatsApp de la fundación]</div>
@@ -28,9 +28,14 @@
       <div class="canal"><span class="icono" data-i="instagram"></span>[Instagram de la fundación]</div>
     </div>
   </div>
-  <div class="tarjeta" id="caja">
+  <dialog class="ventana" id="ventana" aria-labelledby="titulo-ventana">
+    <header class="ventana-cab">
+      <button type="button" class="ventana-cerrar" id="cerrar" aria-label="Cerrar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+      <span class="icono" id="icono-ventana"></span>
+      <div><div class="form-titulo">Tus datos</div><h2 id="titulo-ventana">Ser voluntario</h2></div>
+    </header>
+  <div class="ventana-cuerpo" id="caja">
     <form id="f" class="form" novalidate>
-      <div class="form-titulo" id="titulo-form">Tus datos</div>
       <label class="campo oculto" id="campo-programa">Programa
         <select name="programa" id="sel-programa"></select></label>
       <label class="campo">Tu nombre<input name="nombre" required maxlength="120" autocomplete="name"></label>
@@ -46,6 +51,7 @@
       <p class="nota" style="margin:0">Usamos tus datos solo para responderte.</p>
     </form>
   </div>
+  </dialog>
 </section>
 </main>
 <script type="module">
@@ -63,17 +69,31 @@ $('#opciones').innerHTML = OPC.map(([v, ic, t, sub], i) => `<div class="opcion"$
 $$('.canal .icono').forEach((e) => (e.innerHTML = icono(e.dataset.i)));
 const progs = (await api('/publico/programas')).programas;
 $('#sel-programa').innerHTML = progs.map((p) => `<option>${esc(p.nombre)}</option>`).join('');
+const ventana = $('#ventana');
+const abrir = () => { if (!ventana.open) { ventana.showModal(); document.body.classList.add('sin-scroll'); } };
+const cerrar = () => ventana.close();
+ventana.addEventListener('close', () => document.body.classList.remove('sin-scroll'));
+$('#cerrar').addEventListener('click', cerrar);
 function elegir(v) {
   const o = OPC.find((x) => x[0] === v) || OPC[0];
   $('#op-' + o[0]).checked = true;
   $('#tipo').value = o[0];
-  $('#titulo-form').textContent = o[2] + ' · tus datos';
+  $('#titulo-ventana').textContent = o[2];
+  $('#icono-ventana').innerHTML = icono(o[1]);
   $('#mensaje').placeholder = o[4];
   $('#campo-programa').classList.toggle('oculto', o[0] !== 'inscripcion');
 }
-$('#opciones').addEventListener('change', (e) => elegir(e.target.value));
+// Tocar una opción abre la ventana del formulario (también si ya estaba marcada)
+$('#opciones').addEventListener('click', (e) => {
+  const inp = e.target.closest('.opcion')?.querySelector('input');
+  if (!inp) return;
+  elegir(inp.value);
+  abrir();
+  setTimeout(() => ventana.querySelector('input[name=nombre]')?.focus(), 50);
+});
 const q = new URLSearchParams(location.search);
 elegir(q.get('tipo') || 'voluntariado');
+if (q.get('tipo')) abrir(); else $$('#opciones input').forEach((i) => (i.checked = false));
 if (q.get('programa')) {
   $('#sel-programa').value = q.get('programa');
   if (q.get('tipo') === 'otro') $('#mensaje').value = 'Tengo una pregunta sobre ' + q.get('programa') + ': ';
@@ -89,7 +109,8 @@ ${datos.mensaje}`;
     await api('/publico/contacto', { metodo: 'POST', datos });
     $('#caja').innerHTML = `<div class="gracias"><div class="icono">${icono('check', 'style="width:36px;height:36px"')}</div>
       <h2>¡Gracias, ${esc(datos.nombre.split(' ')[0])}!</h2><p style="margin:0">Recibimos tu mensaje. La coordinación te contactará pronto.</p>
-      <a class="btn sec" href="/programas.html">Ver los programas</a></div>`;
+      <button type="button" class="btn sec" id="listo">Listo</button></div>`;
+    $('#listo').addEventListener('click', cerrar);
   } catch (err) { mensaje($('#msj'), err.message, 'error'); b.disabled = false; }
 });
 </script>
