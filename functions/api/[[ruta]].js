@@ -14,13 +14,32 @@ export async function onRequest({ request, env }) {
   if (!env.DB) return json({ error: 'La base de datos no está conectada (falta el binding DB).' }, 500);
   const url = new URL(request.url);
 
-  // Protección básica CSRF: las escrituras deben venir del mismo sitio
+  // Protección CSRF: las escrituras deben venir del mismo sitio
   if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
     const origen = request.headers.get('origin');
-    if (origen && origen !== url.origin) return json({ error: 'Origen no permitido.' }, 403);
+    const sitio = request.headers.get('sec-fetch-site');
+    if ((origen && origen !== url.origin) || (sitio && !['same-origin', 'none'].includes(sitio))) {
+      return seguro(json({ error: 'Origen no permitido.' }, 403));
+    }
   }
 
   const usuario = await usuarioDeSesion(env.DB, request);
   const ruta = url.pathname.replace(/^\/api/, '') || '/';
-  return despachar({ request, env, url, ruta, usuario });
+  return seguro(await despachar({ request, env, url, ruta, usuario }));
+}
+
+// Cabeceras de seguridad para todas las respuestas de la API
+const CABECERAS = {
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Content-Security-Policy': "default-src 'none'; img-src 'self'; media-src 'self'; frame-ancestors 'none'; sandbox",
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+};
+function seguro(res) {
+  const r = new Response(res.body, res); // copia con cabeceras editables
+  for (const [k, v] of Object.entries(CABECERAS)) r.headers.set(k, v);
+  if ((r.headers.get('content-type') || '').includes('json') && !r.headers.has('cache-control')) r.headers.set('Cache-Control', 'no-store');
+  return r;
 }

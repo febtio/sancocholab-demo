@@ -299,3 +299,10 @@ for nombre, (titulo, desc, cuerpo, js) in PAGINAS.items():
     with open(os.path.join(RAIZ, nombre), "w") as f:
         f.write(CABEZA.format(titulo=titulo, desc=desc, cuerpo=cuerpo.strip(), js=js.strip()))
     print("ok", nombre)
+
+
+# Los scripts en línea pasan a archivos propios (requisito de la política de seguridad CSP)
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+import extraer_scripts
+print('scripts extraídos:', extraer_scripts.todo())

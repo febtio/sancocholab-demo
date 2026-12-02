@@ -85,3 +85,13 @@ export function dialogo(html) {
   d.showModal();
   return d;
 }
+
+// Reemplazos de los antiguos manejadores en línea (la CSP no permite onclick/onerror en el HTML)
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-cerrar-dialogo]');
+  if (b) b.closest('dialog')?.close();
+});
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (img.tagName === 'IMG' && img.dataset.respaldo) img.replaceWith(document.createTextNode(img.dataset.respaldo));
+}, true);

@@ -96,7 +96,7 @@ async function nuevaOlla() {
       ${responsables}
       <label class="campo">Descripción<textarea name="descripcion" maxlength="2000"></textarea></label>
       <div id="m"></div>
-      <div class="fila-acc"><button class="btn">Crear y armar presupuesto</button><button type="button" class="btn sec" onclick="this.closest('dialog').close()">Cancelar</button></div>
+      <div class="fila-acc"><button class="btn">Crear y armar presupuesto</button><button type="button" class="btn sec" data-cerrar-dialogo>Cancelar</button></div>
     </form>`);
   d.querySelector('#fn').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -156,7 +156,7 @@ async function cargar() {
       ${A.has('subir_factura') ? '<button class="btn" id="subirFac">+ Subir factura</button>' : ''}</div>
       ${d.facturas.length ? `<div class="tabla-caja"><table><thead><tr><th>Soporte</th><th>Proveedor</th><th>Fecha</th><th>Categoría</th><th class="num">Valor</th><th>Estado</th><th></th></tr></thead><tbody>
       ${d.facturas.map((f) => `<tr>
-        <td>${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener"><img class="miniatura" src="${esc(f.url)}" alt="Ver soporte" onerror="this.replaceWith(document.createTextNode('Ver archivo'))"></a>` : '—'}
+        <td>${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener"><img class="miniatura" src="${esc(f.url)}" alt="Ver soporte" data-respaldo="Ver archivo"></a>` : '—'}
           ${f.xml_url ? `<br><a href="${esc(f.xml_url)}" target="_blank" rel="noopener">XML</a>` : ''}</td>
         <td><b>${esc(f.proveedor)}</b><br><span class="nota">${esc(TIPOS[f.tipo] || f.tipo)}${f.nit ? ' · NIT ' + esc(f.nit) : ''}${f.numero ? ' · N.º ' + esc(f.numero) : ''}</span>${f.concepto ? `<br><span class="nota">${esc(f.concepto)}</span>` : ''}</td>
         <td>${fecha(f.fecha)}</td><td>${esc(f.categoria)}</td><td class="num">${pesos(f.valor)}</td>
@@ -224,14 +224,14 @@ async function cargar() {
     if (['devolver_presupuesto', 'cancelar', 'aprobar_presupuesto', 'cerrar'].includes(a)) {
       const obligatorio = a !== 'aprobar_presupuesto' && a !== 'cerrar';
       const dl = dialogo(`<h2>${BOT[a][0]}</h2><form class="form"><label class="campo">Comentario ${obligatorio ? '' : '(opcional)'}<textarea name="c" ${obligatorio ? 'required' : ''}></textarea></label>
-        <div class="fila-acc"><button class="btn">Confirmar</button><button type="button" class="btn sec" onclick="this.closest('dialog').close()">Cancelar</button></div></form>`);
+        <div class="fila-acc"><button class="btn">Confirmar</button><button type="button" class="btn sec" data-cerrar-dialogo>Cancelar</button></div></form>`);
       dl.querySelector('form').addEventListener('submit', async (ev) => { ev.preventDefault(); await hacer({ comentario: ev.target.c.value }).catch(() => {}); dl.close(); });
     } else if (a === 'marcar_realizada') {
       const dl = dialogo(`<h2>¿Cómo salió la olla?</h2><form class="form"><div class="dos">
         <label class="campo">Platos servidos<input name="p" type="number" min="0" required></label>
         <label class="campo">Voluntarios que ayudaron<input name="v" type="number" min="0"></label></div>
         <p class="nota" style="margin:0">Después sube las facturas y las fotos, y envía los gastos a tesorería.</p>
-        <div class="fila-acc"><button class="btn">Guardar</button><button type="button" class="btn sec" onclick="this.closest('dialog').close()">Cancelar</button></div></form>`);
+        <div class="fila-acc"><button class="btn">Guardar</button><button type="button" class="btn sec" data-cerrar-dialogo>Cancelar</button></div></form>`);
       dl.querySelector('form').addEventListener('submit', async (ev) => { ev.preventDefault(); await hacer({ platos_servidos: ev.target.p.value, voluntarios: ev.target.v.value }).catch(() => {}); dl.close(); });
     } else {
       e.target.disabled = true; await hacer().catch(() => { e.target.disabled = false; });
@@ -244,7 +244,7 @@ async function cargar() {
   }));
   $$('[data-rechazar]').forEach((b) => b.addEventListener('click', () => {
     const dl = dialogo(`<h2>Rechazar factura</h2><form class="form"><label class="campo">¿Por qué? (el responsable lo verá)<textarea name="c" required></textarea></label>
-      <div class="fila-acc"><button class="btn">Rechazar</button><button type="button" class="btn sec" onclick="this.closest('dialog').close()">Cancelar</button></div></form>`);
+      <div class="fila-acc"><button class="btn">Rechazar</button><button type="button" class="btn sec" data-cerrar-dialogo>Cancelar</button></div></form>`);
     dl.querySelector('form').addEventListener('submit', async (ev) => {
       ev.preventDefault();
       try { await api(`/facturas/${b.dataset.rechazar}/revision`, { metodo: 'PUT', datos: { decision: 'rechazada', comentario: ev.target.c.value } }); dl.close(); cargar(); }
@@ -271,7 +271,7 @@ function editar(o) {
     <label class="campo">Lugar<input name="lugar" required value="${esc(o.lugar)}"></label>
     <label class="campo">Barrio / localidad<input name="territorio" value="${esc(o.territorio || '')}"></label>
     <label class="campo">Descripción<textarea name="descripcion">${esc(o.descripcion || '')}</textarea></label>
-    <div id="m"></div><div class="fila-acc"><button class="btn">Guardar</button><button type="button" class="btn sec" onclick="this.closest('dialog').close()">Cancelar</button></div></form>`);
+    <div id="m"></div><div class="fila-acc"><button class="btn">Guardar</button><button type="button" class="btn sec" data-cerrar-dialogo>Cancelar</button></div></form>`);
   dl.querySelector('form').addEventListener('submit', async (e) => {
     e.preventDefault();
     try { await api('/ollas/' + id, { metodo: 'PUT', datos: Object.fromEntries(new FormData(e.target)) }); dl.close(); cargar(); }
@@ -293,7 +293,7 @@ function subirFactura(d) {
     <label class="campo">Qué se compró<input name="concepto" maxlength="300"></label>
     <label class="campo">XML de la factura electrónica (opcional)<input type="file" name="xml" accept=".xml,application/xml,text/xml"></label>
     <div id="m"></div>
-    <div class="fila-acc"><button class="btn">Subir factura</button><button type="button" class="btn sec" onclick="this.closest('dialog').close()">Cancelar</button></div></form>`);
+    <div class="fila-acc"><button class="btn">Subir factura</button><button type="button" class="btn sec" data-cerrar-dialogo>Cancelar</button></div></form>`);
   const f = dl.querySelector('#ff');
   dl.querySelector('#leer').addEventListener('click', async (e) => {
     const a = f.archivo.files[0];
@@ -345,7 +345,7 @@ function nuevo(temas) {
   const dl = dialogo(`<h2>Nuevo proyecto</h2><form class="form">
     <label class="campo">Nombre del proyecto<input name="titulo" required maxlength="150"></label>
     <label class="campo">Tema<select name="tema">${temas.map((t) => `<option>${t}</option>`).join('')}</select></label>
-    <div id="m"></div><div class="fila-acc"><button class="btn">Crear</button><button type="button" class="btn sec" onclick="this.closest('dialog').close()">Cancelar</button></div></form>`);
+    <div id="m"></div><div class="fila-acc"><button class="btn">Crear</button><button type="button" class="btn sec" data-cerrar-dialogo>Cancelar</button></div></form>`);
   dl.querySelector('form').addEventListener('submit', async (e) => {
     e.preventDefault();
     try { const r = await api('/proyectos', { metodo: 'POST', datos: Object.fromEntries(new FormData(e.target)) }); location.href = '/app/proyecto.html?id=' + r.id; }
@@ -407,7 +407,7 @@ async function cargar() {
     };
     if (a === 'devolver') {
       const dl = dialogo(`<h2>Devolver proyecto</h2><form class="form"><label class="campo">¿Qué debe corregir el autor?<textarea name="c" required></textarea></label>
-        <div class="fila-acc"><button class="btn">Devolver</button><button type="button" class="btn sec" onclick="this.closest('dialog').close()">Cancelar</button></div></form>`);
+        <div class="fila-acc"><button class="btn">Devolver</button><button type="button" class="btn sec" data-cerrar-dialogo>Cancelar</button></div></form>`);
       dl.querySelector('form').addEventListener('submit', (ev) => { ev.preventDefault(); hacer(ev.target.c.value); dl.close(); });
     } else hacer();
   });
@@ -530,7 +530,7 @@ async function cargar() {
   $$('[data-clave]').forEach((b) => b.addEventListener('click', () => {
     const dl = dialogo(`<h2>Nueva contraseña</h2><form class="form"><label class="campo">Contraseña (mín. 8 caracteres)<input name="c" type="text" minlength="8" required autocomplete="off"></label>
       <p class="nota" style="margin:0">Compártela con la persona por un canal seguro; ella puede cambiarla en "Mi cuenta".</p>
-      <div class="fila-acc"><button class="btn">Guardar</button><button type="button" class="btn sec" onclick="this.closest('dialog').close()">Cancelar</button></div></form>`);
+      <div class="fila-acc"><button class="btn">Guardar</button><button type="button" class="btn sec" data-cerrar-dialogo>Cancelar</button></div></form>`);
     dl.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); put(b.dataset.clave, { clave: e.target.c.value }); dl.close(); });
   }));
   $('#nuevo').addEventListener('click', () => {
@@ -539,7 +539,7 @@ async function cargar() {
       <label class="campo">Correo<input name="correo" type="email" required></label>
       <div class="dos"><label class="campo">Rol<select name="rol">${opRol('miembro')}</select></label><label class="campo">Teléfono (opcional)<input name="telefono"></label></div>
       <label class="campo">Contraseña inicial (mín. 8)<input name="clave" type="text" minlength="8" required autocomplete="off"></label>
-      <div id="m"></div><div class="fila-acc"><button class="btn">Crear</button><button type="button" class="btn sec" onclick="this.closest('dialog').close()">Cancelar</button></div></form>`);
+      <div id="m"></div><div class="fila-acc"><button class="btn">Crear</button><button type="button" class="btn sec" data-cerrar-dialogo>Cancelar</button></div></form>`);
     dl.querySelector('form').addEventListener('submit', async (e) => {
       e.preventDefault();
       try { await api('/usuarios', { metodo: 'POST', datos: Object.fromEntries(new FormData(e.target)) }); dl.close(); cargar(); }
@@ -570,3 +570,10 @@ for nombre, (titulo, js) in P.items():
     with open(os.path.join(RAIZ, nombre), "w") as f:
         f.write(PLANTILLA.format(titulo=titulo, js=js.strip()))
     print("ok", nombre)
+
+
+# Los scripts en línea pasan a archivos propios (requisito de la política de seguridad CSP)
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+import extraer_scripts
+print('scripts extraídos:', extraer_scripts.todo())
