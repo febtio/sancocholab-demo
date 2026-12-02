@@ -45,7 +45,7 @@
   <section class="acceso-marca">
     <div class="fila-acc" style="justify-content:space-between">
       <a class="logo" href="/"><div class="sello" aria-hidden="true">SCL</div><span>SancochoLab</span></a>
-      <a class="volver" href="/">← Volver al sitio</a>
+      <div class="fila-acc" style="gap:12px"><span id="sel-idioma"></span><a class="volver" href="/">← Volver al sitio</a></div>
     </div>
     <div>
       <h1>Área de<br>miembros</h1>
@@ -78,6 +78,9 @@
 </main>
 <script type="module">
   import { api, mensaje, esc, $, $$ } from '/js/comun.js';
+  import { iniciarIdioma, selectorIdioma, conectarSelector } from '/js/i18n.js';
+  $('#sel-idioma').outerHTML = selectorIdioma();
+  conectarSelector();
   const demo = [['Administración', 'admin'], ['Coordinación', 'coordinacion'], ['Tesorería', 'tesoreria'], ['Responsable de olla', 'responsable'], ['Miembro', 'miembro']];
   $('#demo').innerHTML = demo.map(([t, c]) => `<button type="button" aria-pressed="false" data-c="${c}@demo.sancocholab.org">${esc(t)}</button>`).join('');
   $('#demo').addEventListener('click', (e) => {
@@ -87,6 +90,7 @@
     $('[name=correo]').value = b.dataset.c;
     $('[name=clave]').focus();
   });
+  iniciarIdioma();
   $('#f').addEventListener('submit', async (e) => {
     e.preventDefault();
     const b = e.target.querySelector('button');

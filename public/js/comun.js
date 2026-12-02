@@ -1,4 +1,5 @@
 // Utilidades compartidas del sitio público y del panel.
+import { iniciarIdioma, selectorIdioma, conectarSelector, idioma } from '/js/i18n.js';
 export const esc = (v) =>
   String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -60,7 +61,7 @@ const MENU = [
 ];
 
 export function montarSitio() {
-  const aqui = location.pathname;
+  const aqui = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
   const enc = document.createElement('header');
   enc.className = 'enc';
   enc.innerHTML = `
@@ -71,12 +72,13 @@ export function montarSitio() {
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
       <nav class="menu" aria-label="Menú principal">
-        ${MENU.map(([u, t]) => `<a href="${u}"${aqui === u ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
+        ${MENU.map(([u, t]) => `<a href="${u}"${aqui === u.replace(/\.html$/, '') || (aqui === '/proyecto' && u === '/proyectos.html') ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
       </nav>
       <div class="acciones">
         <a class="miembros" href="/entrar.html">Miembros</a>
         <a class="btn rojo" href="/apoyanos.html">Apóyanos</a>
       </div>
+      ${selectorIdioma()}
     </div>`;
   document.body.prepend(enc);
   const bm = enc.querySelector('.boton-menu');
@@ -97,6 +99,8 @@ export function montarSitio() {
     <div class="marca" aria-hidden="true">SancochoLab</div>`;
   document.body.append(pie);
   montarAsistente();
+  conectarSelector(enc);
+  iniciarIdioma();
 }
 
 function montarAsistente() {
@@ -129,7 +133,7 @@ function montarAsistente() {
     hilo.append(pensando);
     hilo.scrollTop = hilo.scrollHeight;
     try {
-      const r = await api('/publico/asistente', { metodo: 'POST', datos: { pregunta: p } });
+      const r = await api('/publico/asistente', { metodo: 'POST', datos: { pregunta: p, idioma: document.documentElement.lang } });
       // La respuesta de la IA se muestra como texto; los enlaces internos se vuelven clicables
       let html = esc(r.respuesta).replace(/(\/[a-z\-]+\.html(?:\?[\w=&]+)?)/g, '<a href="$1">$1</a>');
       if (r.enlaces) html += r.enlaces.map((x) => `<br><a href="${esc(x.u)}">${esc(x.t)} →</a>`).join('');
