@@ -1,15 +1,15 @@
 // Estructura común del área de miembros: exige sesión y arma el menú según el rol.
-import { api, esc, $, $$ } from '/js/comun.js';
+import { api, esc, $, $$, icono, prepararApp } from '/js/comun.js';
 
 const MENU = [
-  ['/app/', 'Inicio', null],
-  ['/app/ollas.html', 'Ollas comunitarias', ['ollas.propias', 'ollas.ver_todas']],
-  ['/app/proyectos.html', 'Proyectos', ['proyectos.propios']],
-  ['/app/fotos.html', 'Fotos por aprobar', ['medios.revisar']],
-  ['/app/reportes.html', 'Reportes de gastos', ['reportes.ver']],
-  ['/app/mensajes.html', 'Mensajes', ['mensajes.ver']],
-  ['/app/usuarios.html', 'Usuarios y roles', ['usuarios.gestionar']],
-  ['/app/cuenta.html', 'Mi cuenta', null],
+  ['/app/', 'Inicio', null, 'casa'],
+  ['/app/ollas.html', 'Ollas comunitarias', ['ollas.propias', 'ollas.ver_todas'], 'olla'],
+  ['/app/proyectos.html', 'Proyectos', ['proyectos.propios'], 'brote'],
+  ['/app/fotos.html', 'Fotos por aprobar', ['medios.revisar'], 'foto'],
+  ['/app/reportes.html', 'Reportes de gastos', ['reportes.ver'], 'grafica'],
+  ['/app/mensajes.html', 'Mensajes', ['mensajes.ver'], 'mensaje'],
+  ['/app/usuarios.html', 'Usuarios y roles', ['usuarios.gestionar'], 'personas'],
+  ['/app/cuenta.html', 'Mi cuenta', null, 'usuario'],
 ];
 
 export async function iniciarPanel() {
@@ -31,25 +31,30 @@ export async function iniciarPanel() {
   lateral.innerHTML = `
     <div class="barra-sup">
       <a class="logo" href="/"><div class="sello" aria-hidden="true">SCL</div><span>SancochoLab</span></a>
-      <button class="menu-movil" aria-expanded="false" aria-controls="menu-panel">Menú</button>
+      <button class="menu-movil" aria-expanded="false" aria-controls="menu-panel"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menú</span></button>
     </div>
     <div class="desplegable" id="menu-panel">
     <nav aria-label="Menú del área de miembros">
       ${MENU.filter(([, , req]) => !req || req.some(tiene))
-        .map(([u, t]) => `<a href="${u}"${aqui === u || (u === '/app/' && aqui === '/app/index.html') ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
+        .map(([u, t, , ic]) => `<a href="${u}"${aqui === u || (u === '/app/' && aqui === '/app/index.html') || (aqui === '/app/olla.html' && u === '/app/ollas.html') || (aqui === '/app/proyecto.html' && u === '/app/proyectos.html') ? ' aria-current="page"' : ''}>${icono(ic)}<span>${t}</span></a>`).join('')}
     </nav>
     <a class="volver-sitio" href="/">← Volver al sitio web</a>
-    <div class="quien"><b>${esc(yo.usuario.nombre)}</b>${esc(yo.rol.nombre)}<br>
+    <div class="quien"><div><b>${esc(yo.usuario.nombre)}</b>${esc(yo.rol.nombre)}</div>
       <button class="btn blanco peq" id="salir">Cerrar sesión</button></div>
+    <button class="btn blanco peq instalar oculto" type="button">${icono('descargar')} Instalar la app</button>
     </div>`;
   const panel = $('.panel');
   panel.prepend(lateral);
   const bm = lateral.querySelector('.menu-movil');
-  bm.addEventListener('click', () => {
-    const abierto = lateral.classList.toggle('abierto');
-    bm.setAttribute('aria-expanded', abierto);
-    bm.textContent = abierto ? 'Cerrar' : 'Menú';
-  });
+  const abrir = (si) => {
+    lateral.classList.toggle('abierto', si);
+    document.body.classList.toggle('sin-scroll', si);
+    bm.setAttribute('aria-expanded', si);
+    bm.querySelector('span').textContent = si ? 'Cerrar' : 'Menú';
+  };
+  bm.addEventListener('click', () => abrir(!lateral.classList.contains('abierto')));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') abrir(false); });
+  prepararApp(lateral.querySelector('.instalar'));
   $('#salir').addEventListener('click', async () => {
     await api('/auth/salir', { metodo: 'POST' });
     location.href = '/entrar.html';

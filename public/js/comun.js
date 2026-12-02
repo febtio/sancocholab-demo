@@ -65,27 +65,39 @@ export function montarSitio() {
   const enc = document.createElement('header');
   enc.className = 'enc';
   enc.innerHTML = `
-    <div class="aviso-demo">Sitio de demostración — los datos marcados [DEMO] son ficticios.</div>
+    <div class="aviso-demo"><span class="largo">Sitio de demostración — los datos marcados [DEMO] son ficticios.</span><span class="corto">Sitio de demostración</span></div>
     <div class="cont">
       <a class="logo" href="/"><div class="sello" aria-hidden="true">SCL</div><span>SancochoLab</span></a>
       <button class="boton-menu" aria-label="Abrir menú" aria-expanded="false">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="i-abrir" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="i-cerrar" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
+      <div class="cajon" id="cajon">
       <nav class="menu" aria-label="Menú principal">
         ${MENU.map(([u, t]) => `<a href="${u}"${aqui === u.replace(/\.html$/, '') || (aqui === '/proyecto' && u === '/proyectos.html') ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
       </nav>
       <div class="acciones">
         <a class="miembros" href="/entrar.html">Miembros</a>
         <a class="btn rojo" href="/apoyanos.html">Apóyanos</a>
+        <button class="btn sec instalar oculto" type="button">${icono('descargar')} Instalar la app</button>
+      </div>
       </div>
       ${selectorIdioma()}
     </div>`;
   document.body.prepend(enc);
   const bm = enc.querySelector('.boton-menu');
-  bm.addEventListener('click', () => {
-    const abierto = enc.classList.toggle('abierto');
-    bm.setAttribute('aria-expanded', abierto);
-  });
+  const abrir = (si) => {
+    enc.classList.toggle('abierto', si);
+    document.body.classList.toggle('sin-scroll', si);
+    bm.setAttribute('aria-expanded', si);
+    if (si) enc.style.setProperty('--alto-enc', enc.getBoundingClientRect().bottom + 'px');
+  };
+  bm.setAttribute('aria-controls', 'cajon');
+  bm.addEventListener('click', () => abrir(!enc.classList.contains('abierto')));
+  enc.querySelectorAll('.cajon a').forEach((a) => a.addEventListener('click', () => abrir(false)));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') abrir(false); });
+  addEventListener('resize', () => { if (innerWidth > 900) abrir(false); });
+  prepararApp(enc.querySelector('.instalar'));
   addEventListener('scroll', () => enc.classList.toggle('con-borde', scrollY > 10), { passive: true });
 
   const pie = document.createElement('footer');
@@ -169,6 +181,12 @@ const RUTAS = {
   instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  casa: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',
+  foto: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+  grafica: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  usuario: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  descargar: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  flecha: '<path d="m9 6 6 6-6 6"/>',
   personas: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
 };
 export const icono = (n, extra = '') => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" ${extra}>${RUTAS[n] || RUTAS.olla}</svg>`;
@@ -188,4 +206,25 @@ export function animarCifras(raiz) {
   if (!('IntersectionObserver' in window)) return els.forEach(correr);
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { correr(e.target); io.unobserve(e.target); } }), { threshold: 0.4 });
   els.forEach((el) => io.observe(el));
+}
+
+// App instalable (PWA): registra el service worker y ofrece "Instalar la app" cuando el navegador lo permite
+let avisoInstalar = null;
+addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  avisoInstalar = e;
+  document.querySelectorAll('.instalar').forEach((b) => b.classList.remove('oculto'));
+});
+addEventListener('appinstalled', () => document.querySelectorAll('.instalar').forEach((b) => b.classList.add('oculto')));
+export function prepararApp(boton) {
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+  if (!boton) return;
+  if (avisoInstalar) boton.classList.remove('oculto');
+  boton.addEventListener('click', async () => {
+    if (!avisoInstalar) return;
+    avisoInstalar.prompt();
+    await avisoInstalar.userChoice;
+    avisoInstalar = null;
+    boton.classList.add('oculto');
+  });
 }

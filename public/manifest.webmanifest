@@ -1,0 +1,21 @@
+{
+  "name": "SancochoLab",
+  "short_name": "SancochoLab",
+  "description": "Fundación SancochoLab: ollas comunitarias, formación, voluntariado y proyectos de la comunidad.",
+  "lang": "es",
+  "start_url": "/?origen=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F7F7",
+  "theme_color": "#A70D3C",
+  "icons": [
+    { "src": "/iconos/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/iconos/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/iconos/icono-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Área de miembros", "short_name": "Miembros", "url": "/entrar.html", "icons": [{ "src": "/iconos/icono-192.png", "sizes": "192x192" }] },
+    { "name": "Proyectos", "url": "/proyectos.html", "icons": [{ "src": "/iconos/icono-192.png", "sizes": "192x192" }] }
+  ]
+}
