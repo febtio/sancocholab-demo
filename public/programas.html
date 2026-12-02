@@ -28,8 +28,8 @@ montarSitio();
 const d = await api('/publico/programas');
 $('#lista').innerHTML = d.programas.map((p, i) => `
   <article class="tarjeta" id="p${p.id}" style="display:flex;flex-direction:column;gap:14px">
-    <span style="font:500 24px var(--titular);color:var(--rojo)">${String(i + 1).padStart(2, '0')}</span>
-    <h2 style="font-size:36px;text-transform:uppercase;color:var(--vino)">${esc(p.nombre)}</h2>
+    <span style="font:500 18px var(--titular);color:var(--rojo)">${String(i + 1).padStart(2, '0')}</span>
+    <h2 style="font-size:24px;text-transform:uppercase;color:var(--vino)">${esc(p.nombre)}</h2>
     <p style="margin:0;flex:1">${esc(p.descripcion)}</p>
     <p class="nota" style="margin:0">${esc([p.costo, p.meta].filter(Boolean).join(' · '))}</p>
     <a class="btn" href="/contacto.html?tipo=inscripcion&programa=${encodeURIComponent(p.nombre)}">Inscribirme</a>

@@ -41,13 +41,13 @@ PAGINAS["nosotros.html"] = ("Nosotros", "Quiénes somos: SancochoLab, una comuni
 </section>
 <section class="seccion blanca">
   <div class="cont" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:32px">
-    <div><h2 style="font-size:40px;color:var(--vino);text-transform:uppercase">Por qué un sancocho</h2>
+    <div><h2 style="font-size:26px;color:var(--vino);text-transform:uppercase">Por qué un sancocho</h2>
       <p>Un sancocho se hace entre muchos: cada quien trae un ingrediente, y el resultado es más que la suma de las partes. Así entendemos la comunidad.</p>
       <p class="nota">[Texto de historia de la fundación: pendiente de que el fundador lo revise y complete.]</p></div>
-    <div><h2 style="font-size:40px;color:var(--vino);text-transform:uppercase">Lo que hacemos</h2>
+    <div><h2 style="font-size:26px;color:var(--vino);text-transform:uppercase">Lo que hacemos</h2>
       <p>Ollas comunitarias, formación, voluntariado y proyectos creados por jóvenes de la comunidad.</p>
       <p><a href="/programas.html">Conoce los programas →</a></p></div>
-    <div><h2 style="font-size:40px;color:var(--vino);text-transform:uppercase">Equipo y aliados</h2>
+    <div><h2 style="font-size:26px;color:var(--vino);text-transform:uppercase">Equipo y aliados</h2>
       <p class="nota">[Fotos y nombres del equipo y logos de aliados: pendientes.]</p></div>
   </div>
 </section>
@@ -64,8 +64,8 @@ PAGINAS["programas.html"] = ("Programas", "Programas de SancochoLab: ollas comun
 const d = await api('/publico/programas');
 $('#lista').innerHTML = d.programas.map((p, i) => `
   <article class="tarjeta" id="p${p.id}" style="display:flex;flex-direction:column;gap:14px">
-    <span style="font:500 24px var(--titular);color:var(--rojo)">${String(i + 1).padStart(2, '0')}</span>
-    <h2 style="font-size:36px;text-transform:uppercase;color:var(--vino)">${esc(p.nombre)}</h2>
+    <span style="font:500 18px var(--titular);color:var(--rojo)">${String(i + 1).padStart(2, '0')}</span>
+    <h2 style="font-size:24px;text-transform:uppercase;color:var(--vino)">${esc(p.nombre)}</h2>
     <p style="margin:0;flex:1">${esc(p.descripcion)}</p>
     <p class="nota" style="margin:0">${esc([p.costo, p.meta].filter(Boolean).join(' · '))}</p>
     <a class="btn" href="/contacto.html?tipo=inscripcion&programa=${encodeURIComponent(p.nombre)}">Inscribirme</a>
@@ -126,8 +126,8 @@ try {
         ${p.enlace_externo ? `<p><a href="${esc(p.enlace_externo)}" rel="noopener" target="_blank">Ver más del proyecto →</a></p>` : ''}
       </div>
     </div>
-    ${fotos.length ? `<h2 style="margin:48px 0 16px;font-size:36px;color:var(--vino)">Fotos</h2><div class="galeria">${fotos.map((f) => `<img src="${esc(f.url)}" alt="${esc(f.descripcion || 'Foto del proyecto')}" loading="lazy">`).join('')}</div>` : ''}
-    ${videos.length ? `<h2 style="margin:48px 0 16px;font-size:36px;color:var(--vino)">Videos</h2><div class="galeria" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr))">${videos.map((v) => `<iframe class="video" src="${esc(v.url_video)}" title="${esc(v.descripcion || 'Video del proyecto')}" allowfullscreen loading="lazy"></iframe>`).join('')}</div>` : ''}`;
+    ${fotos.length ? `<h2 style="margin:40px 0 14px;font-size:26px;color:var(--vino)">Fotos</h2><div class="galeria">${fotos.map((f) => `<img src="${esc(f.url)}" alt="${esc(f.descripcion || 'Foto del proyecto')}" loading="lazy">`).join('')}</div>` : ''}
+    ${videos.length ? `<h2 style="margin:40px 0 14px;font-size:26px;color:var(--vino)">Videos</h2><div class="galeria" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr))">${videos.map((v) => `<iframe class="video" src="${esc(v.url_video)}" title="${esc(v.descripcion || 'Video del proyecto')}" allowfullscreen loading="lazy"></iframe>`).join('')}</div>` : ''}`;
 } catch (e) {
   $('#caja').innerHTML = '<h1 class="titulo-grande">Proyecto no encontrado</h1><p><a href="/proyectos.html">Ver todos los proyectos</a></p>';
 }
@@ -150,7 +150,7 @@ $('#kpis').innerHTML = [
 ].map(([t, v]) => `<div class="kpi"><small>${t}</small><b>${v}</b></div>`).join('');
 $('#ollas').innerHTML = d.ollas.map((o) => `
   <article class="tarjeta" style="display:grid;gap:12px">
-    <div class="fila-acc" style="justify-content:space-between"><h3 style="font-size:28px;color:var(--vino)">${esc(o.nombre)}</h3><span class="nota">${fecha(o.fecha)} · ${esc(o.lugar)}</span></div>
+    <div class="fila-acc" style="justify-content:space-between"><h3 style="font-size:22px;color:var(--vino)">${esc(o.nombre)}</h3><span class="nota">${fecha(o.fecha)} · ${esc(o.lugar)}</span></div>
     <div class="fila-acc"><span><b>${numero(o.platos_servidos)}</b> platos</span><span><b>${numero(o.voluntarios)}</b> voluntarios</span>
       <span>${o.invertido !== null ? `<b>${pesos(o.invertido)}</b> invertidos (revisado por tesorería)` : '<span class="estado en_revision">Gastos en revisión</span>'}</span></div>
     ${o.fotos.length ? `<div class="galeria">${o.fotos.map((f) => `<img src="${esc(f.url)}" alt="${esc(f.descripcion || 'Foto de la olla')}" loading="lazy">`).join('')}</div>` : ''}
