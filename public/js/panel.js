@@ -29,16 +29,27 @@ export async function iniciarPanel() {
   const lateral = document.createElement('aside');
   lateral.className = 'lateral';
   lateral.innerHTML = `
-    <a class="logo" href="/"><div class="sello" aria-hidden="true">SCL</div><span>SancochoLab</span></a>
+    <div class="barra-sup">
+      <a class="logo" href="/"><div class="sello" aria-hidden="true">SCL</div><span>SancochoLab</span></a>
+      <button class="menu-movil" aria-expanded="false" aria-controls="menu-panel">Menú</button>
+    </div>
+    <div class="desplegable" id="menu-panel">
     <nav aria-label="Menú del área de miembros">
       ${MENU.filter(([, , req]) => !req || req.some(tiene))
         .map(([u, t]) => `<a href="${u}"${aqui === u || (u === '/app/' && aqui === '/app/index.html') ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
     </nav>
     <a class="volver-sitio" href="/">← Volver al sitio web</a>
     <div class="quien"><b>${esc(yo.usuario.nombre)}</b>${esc(yo.rol.nombre)}<br>
-      <button class="btn blanco peq" id="salir">Cerrar sesión</button></div>`;
+      <button class="btn blanco peq" id="salir">Cerrar sesión</button></div>
+    </div>`;
   const panel = $('.panel');
   panel.prepend(lateral);
+  const bm = lateral.querySelector('.menu-movil');
+  bm.addEventListener('click', () => {
+    const abierto = lateral.classList.toggle('abierto');
+    bm.setAttribute('aria-expanded', abierto);
+    bm.textContent = abierto ? 'Cerrar' : 'Menú';
+  });
   $('#salir').addEventListener('click', async () => {
     await api('/auth/salir', { metodo: 'POST' });
     location.href = '/entrar.html';
