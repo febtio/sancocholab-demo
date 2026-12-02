@@ -171,11 +171,13 @@ td.num, th.num { text-align: right; white-space: nowrap; }
 .lateral nav { display: flex; flex-direction: column; gap: 4px; margin-top: 24px; }
 .lateral nav a { color: #fff; text-decoration: none; padding: 11px 14px; border-radius: 12px; font: 500 16px var(--titular); letter-spacing: .3px; }
 .lateral nav a:hover, .lateral nav a[aria-current="page"] { background: rgba(255,255,255,.16); }
-.lateral .quien { margin-top: auto; padding: 14px; background: rgba(0,0,0,.18); border-radius: 14px; font-size: 14px; }
+.lateral .volver-sitio { margin-top: auto; color: #fff; text-decoration: none; padding: 11px 14px; border: 1px solid rgba(255,255,255,.5); border-radius: 12px; font: 500 15px var(--titular); text-align: center; }
+.lateral .volver-sitio:hover { background: #fff; color: var(--vino); }
+.lateral .quien { margin-top: 12px; padding: 14px; background: rgba(0,0,0,.18); border-radius: 14px; font-size: 14px; }
 .lateral .quien b { display: block; } .lateral .quien button { margin-top: 10px; }
 .contenido { flex: 999 1 560px; min-width: 0; padding: 32px clamp(16px, 4vw, 48px); display: flex; flex-direction: column; gap: 24px; }
 .contenido h1 { font-size: 40px; color: var(--vino); }
-@media (max-width: 820px) { .lateral { max-width: none; flex-basis: 100%; } .lateral nav { flex-direction: row; flex-wrap: wrap; } .lateral .quien { margin-top: 12px; } }
+@media (max-width: 820px) { .lateral { max-width: none; flex-basis: 100%; } .lateral nav { flex-direction: row; flex-wrap: wrap; } .lateral .volver-sitio { margin-top: 12px; } }
 .estado { display: inline-block; font: 600 12px var(--cuerpo); padding: 5px 11px; border-radius: 50px; white-space: nowrap; background: #eee; color: #444; }
 .estado.borrador, .estado.archivado { background: #eee; color: #444; }
 .estado.presupuesto_enviado, .estado.en_revision, .estado.pendiente { background: var(--alerta-f); color: var(--alerta); }

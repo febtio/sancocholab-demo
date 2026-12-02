@@ -34,6 +34,7 @@ export async function iniciarPanel() {
       ${MENU.filter(([, , req]) => !req || req.some(tiene))
         .map(([u, t]) => `<a href="${u}"${aqui === u || (u === '/app/' && aqui === '/app/index.html') ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
     </nav>
+    <a class="volver-sitio" href="/">← Volver al sitio web</a>
     <div class="quien"><b>${esc(yo.usuario.nombre)}</b>${esc(yo.rol.nombre)}<br>
       <button class="btn blanco peq" id="salir">Cerrar sesión</button></div>`;
   const panel = $('.panel');
