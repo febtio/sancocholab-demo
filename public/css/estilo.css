@@ -316,3 +316,100 @@ dialog h2 { color: var(--vino); font-size: 30px; }
   .fila-receta .meta { grid-column: 2; font-size: 13px; }
   .fila-receta .flecha { grid-column: 3; grid-row: 1 / span 2; font-size: 18px; }
 }
+
+/* ---------- Iconos y cifras de impacto ---------- */
+.ico { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.impacto-banda { background: var(--vino); color: #fff; border-radius: 28px; padding: 40px clamp(24px, 4vw, 56px); display: grid; grid-template-columns: minmax(220px, 1fr) 3fr; gap: 32px; align-items: center; position: relative; overflow: hidden; }
+.impacto-banda::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, rgba(255,255,255,.035) 0 14px, transparent 14px 28px); pointer-events: none; }
+.impacto-banda > * { position: relative; }
+.impacto-intro h2 { font: 600 clamp(26px, 2.6vw, 34px)/1.05 var(--titular); text-transform: uppercase; }
+.impacto-intro p { margin: 10px 0 18px; color: #fde8eb; font-size: 15px; }
+.impacto-intro a { color: #fff; font: 500 14px var(--titular); text-transform: uppercase; letter-spacing: .5px; text-decoration: none; border-bottom: 2px solid var(--rojo); padding-bottom: 2px; }
+.impacto-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dato { padding: 6px 24px; display: grid; gap: 6px; justify-items: start; border-left: 1px solid rgba(255,255,255,.2); }
+.dato .icono { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; color: #ffd6dc; margin-bottom: 6px; }
+.dato b { font: 700 clamp(40px, 4.2vw, 56px)/1 var(--titular); color: #fff; letter-spacing: -.5px; }
+.dato span { color: #fde8eb; font-size: 14px; line-height: 1.4; }
+@media (max-width: 860px) {
+  .impacto-banda { grid-template-columns: 1fr; padding: 26px 20px; gap: 18px; border-radius: 20px; }
+  .impacto-cifras { grid-template-columns: 1fr; gap: 0; }
+  .dato { grid-template-columns: 44px auto 1fr; align-items: center; gap: 12px; padding: 14px 0; border-left: 0; border-top: 1px solid rgba(255,255,255,.18); }
+  .dato .icono { width: 44px; height: 44px; margin: 0; }
+  .dato b { font-size: 34px; }
+  .dato span { font-size: 13px; }
+}
+
+/* ---------- Programas: filas destacadas que invitan a inscribirse ---------- */
+.pasos-inscripcion { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+.paso { background: #fff; border-radius: 16px; padding: 16px 18px; display: flex; gap: 14px; align-items: center; box-shadow: 0 2px 12px rgba(0,0,0,.05); }
+.paso i { font: 700 22px var(--titular); color: #fff; background: var(--rojo); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-style: normal; flex: none; }
+.paso b { display: block; font: 500 16px var(--titular); text-transform: uppercase; color: var(--vino); }
+.paso span { font-size: 13px; color: var(--gris); }
+.programa { display: grid; grid-template-columns: 1fr 1.15fr; gap: 0; background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 6px 30px rgba(0,0,0,.07); margin-bottom: 28px; }
+.programa:nth-child(even) .programa-vis { order: 2; }
+.programa-vis { min-height: 300px; position: relative; display: grid; place-items: center; color: #fff; overflow: hidden; }
+.programa-vis::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, rgba(255,255,255,.06) 0 16px, transparent 16px 32px); }
+.programa-vis .circulo { position: relative; width: 132px; height: 132px; border-radius: 50%; background: rgba(255,255,255,.14); display: grid; place-items: center; box-shadow: 0 0 0 18px rgba(255,255,255,.06), 0 0 0 40px rgba(255,255,255,.04); }
+.programa-vis .circulo svg { width: 60px; height: 60px; stroke-width: 1.5; }
+.programa-vis .n { position: absolute; left: 24px; top: 18px; font: 700 64px/1 var(--titular); opacity: .25; }
+.programa-txt { padding: clamp(24px, 3.5vw, 44px); display: flex; flex-direction: column; gap: 14px; justify-content: center; }
+.programa-txt h2 { font: 600 clamp(26px, 2.6vw, 34px)/1.05 var(--titular); text-transform: uppercase; color: var(--vino); }
+.programa-txt p { margin: 0; color: #444; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; background: var(--fondo); border-radius: 50px; padding: 6px 12px; font-size: 13px; font-weight: 500; }
+.chip.dest { background: var(--ok-f); color: var(--ok); }
+.programa-txt .botones { margin-top: 6px; }
+@media (max-width: 760px) {
+  .pasos-inscripcion { grid-template-columns: 1fr; gap: 8px; }
+  .paso { padding: 12px 14px; }
+  .programa { grid-template-columns: 1fr; border-radius: 18px; margin-bottom: 18px; }
+  .programa:nth-child(even) .programa-vis { order: 0; }
+  .programa-vis { min-height: 150px; }
+  .programa-vis .circulo { width: 88px; height: 88px; box-shadow: 0 0 0 12px rgba(255,255,255,.06); }
+  .programa-vis .circulo svg { width: 40px; height: 40px; }
+  .programa-vis .n { font-size: 44px; }
+  .programa-txt { padding: 20px; gap: 10px; }
+  .programa-txt h2 { font-size: 22px; }
+  .programa-txt p { font-size: 15px; }
+}
+
+/* ---------- Contacto guiado ---------- */
+.contacto { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: start; }
+.opciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.opcion { position: relative; }
+.opcion input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.opcion label { display: flex; gap: 12px; align-items: center; background: #fff; border: 2px solid transparent; border-radius: 16px; padding: 14px; cursor: pointer; box-shadow: 0 2px 12px rgba(0,0,0,.05); transition: border-color .15s, transform .15s; height: 100%; }
+.opcion label:hover { transform: translateY(-2px); }
+.opcion .icono { width: 42px; height: 42px; border-radius: 12px; background: var(--rosa); color: var(--vino); display: grid; place-items: center; flex: none; }
+.opcion b { display: block; font: 500 16px var(--titular); text-transform: uppercase; color: var(--texto); }
+.opcion small { color: var(--gris); font-size: 12.5px; line-height: 1.35; display: block; }
+.opcion input:checked + label { border-color: var(--vino); background: #fff7f9; }
+.opcion input:checked + label .icono { background: var(--vino); color: #fff; }
+.opcion input:focus-visible + label { outline: 3px solid var(--rojo); outline-offset: 2px; }
+.canales { margin-top: 22px; display: grid; gap: 10px; }
+.canal { display: flex; gap: 12px; align-items: center; font-size: 15px; color: var(--gris); }
+.canal .icono { width: 36px; height: 36px; border-radius: 50%; background: #fff; display: grid; place-items: center; color: var(--vino); box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+.form-titulo { font: 500 14px var(--titular); text-transform: uppercase; letter-spacing: 1px; color: var(--rojo); }
+.gracias { text-align: center; display: grid; gap: 12px; justify-items: center; padding: 20px 0; }
+.gracias .icono { width: 72px; height: 72px; border-radius: 50%; background: var(--ok-f); color: var(--ok); display: grid; place-items: center; }
+.gracias h2 { font-size: 28px; color: var(--vino); text-transform: uppercase; }
+@media (max-width: 860px) {
+  .contacto { grid-template-columns: 1fr; gap: 20px; }
+  .opciones { gap: 8px; }
+  .opcion label { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; }
+  .opcion .icono { width: 36px; height: 36px; }
+  .opcion b { font-size: 14px; }
+  .opcion small { display: none; }
+}
+
+/* Ajustes finos */
+.chip .ico { width: 15px; height: 15px; stroke-width: 2.2; }
+.contacto > * { min-width: 0; }
+.impacto-banda { grid-template-columns: minmax(260px, 1.15fr) 3fr; }
+.impacto-intro h2 { font-size: clamp(24px, 2.2vw, 30px); }
+.impacto-intro a { white-space: nowrap; }
+@media (max-width: 600px) {
+  .asistente-btn { width: 54px; height: 54px; min-height: 0; padding: 0; border-radius: 50%; font-size: 0; gap: 0; right: 14px; bottom: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .asistente-btn svg { width: 24px; height: 24px; }
+  .asistente { bottom: 80px; right: 12px; }
+}

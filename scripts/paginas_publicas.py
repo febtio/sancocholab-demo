@@ -23,7 +23,7 @@ CABEZA = """<!doctype html>
 {cuerpo}
 </main>
 <script type="module">
-import {{ api, esc, numero, pesos, fecha, montarSitio, tarjetaProyecto, mensaje, $, $$ }} from '/js/comun.js';
+import {{ api, esc, numero, pesos, fecha, montarSitio, tarjetaProyecto, mensaje, icono, $, $$ }} from '/js/comun.js';
 montarSitio();
 {js}
 </script>
@@ -53,23 +53,43 @@ PAGINAS["nosotros.html"] = ("Nosotros", "Quiénes somos: SancochoLab, una comuni
 </section>
 """, "")
 
-PAGINAS["programas.html"] = ("Programas", "Programas de SancochoLab: ollas comunitarias, Sancochando ideas, voluntariado y formación.", """
+PAGINAS["programas.html"] = ("Programas", "Programas gratuitos de SancochoLab: ollas comunitarias, Sancochando ideas, voluntariado y formación. Inscríbete.", """
 <section class="cont cabecera-pag">
-  <div class="antetitulo">Participa</div>
-  <h1 class="titulo-grande">Programas</h1>
-  <p>Todos nuestros programas son gratuitos. Elige uno e inscríbete: la coordinación te contacta.</p>
+  <div class="antetitulo">Participa · todo es gratis</div>
+  <h1 class="titulo-grande">Encuentra tu lugar<br>en la olla</h1>
+  <p>Cocinar, crear, aprender o dar una mano: cada programa es una puerta de entrada a la comunidad. Elige el tuyo.</p>
+  <div class="pasos-inscripcion">
+    <div class="paso"><i>1</i><div><b>Elige</b><span>el programa que te mueve</span></div></div>
+    <div class="paso"><i>2</i><div><b>Inscríbete</b><span>en un formulario de un minuto</span></div></div>
+    <div class="paso"><i>3</i><div><b>Te contactamos</b><span>la coordinación te escribe</span></div></div>
+  </div>
 </section>
-<section class="seccion blanca" style="padding-top:48px"><div class="cont rejilla" id="lista" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div></section>
+<section class="cont" style="padding-bottom:64px" id="lista" aria-live="polite"></section>
 """, """
+const VIS = [
+  [/olla/i, 'olla', 'linear-gradient(135deg,#A70D3C,#7d0a2d)'],
+  [/idea|sancoch/i, 'idea', 'linear-gradient(135deg,#DF3131,#a71d1d)'],
+  [/volunt/i, 'corazon', 'linear-gradient(135deg,#323232,#141414)'],
+  [/forma/i, 'libro', 'linear-gradient(135deg,#7d0a2d,#4a0619)'],
+];
 const d = await api('/publico/programas');
-$('#lista').innerHTML = d.programas.map((p, i) => `
-  <article class="tarjeta" id="p${p.id}" style="display:flex;flex-direction:column;gap:14px">
-    <span style="font:500 18px var(--titular);color:var(--rojo)">${String(i + 1).padStart(2, '0')}</span>
-    <h2 style="font-size:24px;text-transform:uppercase;color:var(--vino)">${esc(p.nombre)}</h2>
-    <p style="margin:0;flex:1">${esc(p.descripcion)}</p>
-    <p class="nota" style="margin:0">${esc([p.costo, p.meta].filter(Boolean).join(' · '))}</p>
-    <a class="btn" href="/contacto.html?tipo=inscripcion&programa=${encodeURIComponent(p.nombre)}">Inscribirme</a>
-  </article>`).join('');
+$('#lista').innerHTML = d.programas.map((p, i) => {
+  const [, ic, fondo] = VIS.find(([re]) => re.test(p.nombre)) || VIS[i % 4];
+  const chips = [p.costo && `<span class="chip dest">${icono('check')}${esc(p.costo)}</span>`, p.duracion && `<span class="chip">${icono('calendario')}${esc(p.duracion)}</span>`, (() => { const m = (p.meta || '').replace(p.duracion || '\u0000', '').replace(/^\s*·\s*|\s*·\s*$/g, '').trim(); return m && `<span class="chip">${esc(m)}</span>`; })()].filter(Boolean).join('');
+  return `<article class="programa" id="p${p.id}">
+    <div class="programa-vis" style="background:${fondo}"><span class="n">${String(i + 1).padStart(2, '0')}</span><div class="circulo">${icono(ic)}</div></div>
+    <div class="programa-txt">
+      <h2>${esc(p.nombre)}</h2>
+      <p>${esc(p.descripcion)}</p>
+      <div class="chips">${chips}</div>
+      <div class="botones">
+        <a class="btn" href="/contacto.html?tipo=inscripcion&programa=${encodeURIComponent(p.nombre)}">Quiero inscribirme</a>
+        <a class="btn sec" href="/contacto.html?tipo=otro&programa=${encodeURIComponent(p.nombre)}">Tengo una pregunta</a>
+      </div>
+    </div>
+  </article>`;
+}).join('');
+if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
 """)
 
 PAGINAS["proyectos.html"] = ("Proyectos de la comunidad", "Proyectos creados por la comunidad de SancochoLab.", """
@@ -175,39 +195,78 @@ PAGINAS["apoyanos.html"] = ("Apóyanos", "Cómo apoyar a SancochoLab: donar, ser
 <div class="cont" style="margin-top:32px"><a href="/impacto.html">Ver impacto y transparencia →</a></div></section>
 """, "")
 
-PAGINAS["contacto.html"] = ("Contacto", "Escríbele a SancochoLab: voluntariado, donaciones, alianzas e inscripciones.", """
-<section class="cont cabecera-pag" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:48px;align-items:start">
-  <div><div class="antetitulo">Contacto</div><h1 class="titulo-grande">Hablemos</h1>
-    <p>Cuéntanos qué te interesa y la coordinación te responde.</p>
-    <p class="nota">[WhatsApp, correo y redes de la fundación: pendientes.]</p></div>
-  <form id="f" class="tarjeta form" novalidate>
-    <label class="campo">Tu nombre<input name="nombre" required maxlength="120" autocomplete="name"></label>
-    <div class="dos">
-      <label class="campo">Correo<input name="correo" type="email" required autocomplete="email"></label>
-      <label class="campo">Teléfono (opcional)<input name="telefono" type="tel" autocomplete="tel"></label>
+PAGINAS["contacto.html"] = ("Contacto", "Súmate a SancochoLab: voluntariado, inscripción a programas, donaciones y alianzas.", """
+<section class="cont cabecera-pag contacto">
+  <div>
+    <div class="antetitulo">Contacto</div>
+    <h1 class="titulo-grande">¿Cómo quieres<br>sumarte?</h1>
+    <p>Elige una opción y cuéntanos un poco. La coordinación te responde.</p>
+    <div class="opciones" role="radiogroup" aria-label="Me interesa" id="opciones"></div>
+    <div class="canales">
+      <div class="canal"><span class="icono" data-i="telefono"></span>[WhatsApp de la fundación]</div>
+      <div class="canal"><span class="icono" data-i="correo"></span>[Correo de la fundación]</div>
+      <div class="canal"><span class="icono" data-i="instagram"></span>[Instagram de la fundación]</div>
     </div>
-    <label class="campo">Me interesa
-      <select name="tipo"><option value="voluntariado">Ser voluntario</option><option value="inscripcion">Inscribirme en un programa</option>
-      <option value="donacion">Donar</option><option value="alianza">Ser aliado</option><option value="otro">Otro</option></select></label>
-    <label class="campo">Mensaje<textarea name="mensaje" required maxlength="3000"></textarea></label>
-    <label class="sr">No llenar<input name="sitio_web" tabindex="-1" autocomplete="off"></label>
-    <div id="msj"></div>
-    <button class="btn">Enviar</button>
-  </form>
+  </div>
+  <div class="tarjeta" id="caja">
+    <form id="f" class="form" novalidate>
+      <div class="form-titulo" id="titulo-form">Tus datos</div>
+      <label class="campo oculto" id="campo-programa">Programa
+        <select name="programa" id="sel-programa"></select></label>
+      <label class="campo">Tu nombre<input name="nombre" required maxlength="120" autocomplete="name"></label>
+      <div class="dos">
+        <label class="campo">Correo<input name="correo" type="email" required autocomplete="email"></label>
+        <label class="campo">WhatsApp o teléfono (opcional)<input name="telefono" type="tel" autocomplete="tel"></label>
+      </div>
+      <label class="campo">Mensaje<textarea name="mensaje" required maxlength="3000" id="mensaje"></textarea></label>
+      <input type="hidden" name="tipo" id="tipo" value="voluntariado">
+      <label class="sr">No llenar<input name="sitio_web" tabindex="-1" autocomplete="off"></label>
+      <div id="msj"></div>
+      <button class="btn">Enviar</button>
+      <p class="nota" style="margin:0">Usamos tus datos solo para responderte.</p>
+    </form>
+  </div>
 </section>
 """, """
-const p = new URLSearchParams(location.search);
-if (p.get('tipo')) $('[name=tipo]').value = p.get('tipo');
-if (p.get('programa')) $('[name=mensaje]').value = 'Quiero inscribirme en: ' + p.get('programa');
+const OPC = [
+  ['voluntariado', 'corazon', 'Ser voluntario', 'Pon tus manos en las ollas y actividades', 'Cuéntanos qué te gustaría hacer y qué días tienes disponibles.'],
+  ['inscripcion', 'idea', 'Inscribirme', 'En un programa de la fundación', 'Cuéntanos por qué te interesa este programa.'],
+  ['donacion', 'moneda', 'Donar', 'Dinero, mercados o materiales', 'Cuéntanos qué te gustaría aportar.'],
+  ['alianza', 'alianza', 'Ser aliado', 'Empresas y organizaciones', 'Cuéntanos sobre tu organización y qué te gustaría construir con nosotros.'],
+  ['otro', 'mensaje', 'Otra cosa', 'Preguntas, ideas o propuestas', 'Escribe tu pregunta o idea.'],
+];
+$('#opciones').innerHTML = OPC.map(([v, ic, t, sub], i) => `<div class="opcion"${i === OPC.length - 1 ? ' style="grid-column:1/-1"' : ''}>
+  <input type="radio" name="op" id="op-${v}" value="${v}"><label for="op-${v}"><span class="icono">${icono(ic)}</span><span><b>${t}</b><small>${sub}</small></span></label></div>`).join('');
+$$('.canal .icono').forEach((e) => (e.innerHTML = icono(e.dataset.i)));
+const progs = (await api('/publico/programas')).programas;
+$('#sel-programa').innerHTML = progs.map((p) => `<option>${esc(p.nombre)}</option>`).join('');
+function elegir(v) {
+  const o = OPC.find((x) => x[0] === v) || OPC[0];
+  $('#op-' + o[0]).checked = true;
+  $('#tipo').value = o[0];
+  $('#titulo-form').textContent = o[2] + ' · tus datos';
+  $('#mensaje').placeholder = o[4];
+  $('#campo-programa').classList.toggle('oculto', o[0] !== 'inscripcion');
+}
+$('#opciones').addEventListener('change', (e) => elegir(e.target.value));
+const q = new URLSearchParams(location.search);
+elegir(q.get('tipo') || 'voluntariado');
+if (q.get('programa')) {
+  $('#sel-programa').value = q.get('programa');
+  if (q.get('tipo') === 'otro') $('#mensaje').value = 'Tengo una pregunta sobre ' + q.get('programa') + ': ';
+}
 $('#f').addEventListener('submit', async (e) => {
   e.preventDefault();
   const datos = Object.fromEntries(new FormData(e.target));
+  if (datos.tipo === 'inscripcion') datos.mensaje = `Programa: ${datos.programa}\n${datos.mensaje}`;
+  delete datos.programa;
   const b = e.target.querySelector('button'); b.disabled = true;
   try {
-    const r = await api('/publico/contacto', { metodo: 'POST', datos });
-    mensaje($('#msj'), r.mensaje); e.target.reset();
-  } catch (err) { mensaje($('#msj'), err.message, 'error'); }
-  b.disabled = false;
+    await api('/publico/contacto', { metodo: 'POST', datos });
+    $('#caja').innerHTML = `<div class="gracias"><div class="icono">${icono('check', 'style="width:36px;height:36px"')}</div>
+      <h2>¡Gracias, ${esc(datos.nombre.split(' ')[0])}!</h2><p style="margin:0">Recibimos tu mensaje. La coordinación te contactará pronto.</p>
+      <a class="btn sec" href="/programas.html">Ver los programas</a></div>`;
+  } catch (err) { mensaje($('#msj'), err.message, 'error'); b.disabled = false; }
 });
 """)
 

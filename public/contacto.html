@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contacto — SancochoLab</title>
-<meta name="description" content="Escríbele a SancochoLab: voluntariado, donaciones, alianzas e inscripciones.">
+<meta name="description" content="Súmate a SancochoLab: voluntariado, inscripción a programas, donaciones y alianzas.">
 <meta property="og:title" content="Contacto — SancochoLab">
-<meta property="og:description" content="Escríbele a SancochoLab: voluntariado, donaciones, alianzas e inscripciones.">
+<meta property="og:description" content="Súmate a SancochoLab: voluntariado, inscripción a programas, donaciones y alianzas.">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,41 +15,81 @@
 </head>
 <body>
 <main>
-<section class="cont cabecera-pag" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:48px;align-items:start">
-  <div><div class="antetitulo">Contacto</div><h1 class="titulo-grande">Hablemos</h1>
-    <p>Cuéntanos qué te interesa y la coordinación te responde.</p>
-    <p class="nota">[WhatsApp, correo y redes de la fundación: pendientes.]</p></div>
-  <form id="f" class="tarjeta form" novalidate>
-    <label class="campo">Tu nombre<input name="nombre" required maxlength="120" autocomplete="name"></label>
-    <div class="dos">
-      <label class="campo">Correo<input name="correo" type="email" required autocomplete="email"></label>
-      <label class="campo">Teléfono (opcional)<input name="telefono" type="tel" autocomplete="tel"></label>
+<section class="cont cabecera-pag contacto">
+  <div>
+    <div class="antetitulo">Contacto</div>
+    <h1 class="titulo-grande">¿Cómo quieres<br>sumarte?</h1>
+    <p>Elige una opción y cuéntanos un poco. La coordinación te responde.</p>
+    <div class="opciones" role="radiogroup" aria-label="Me interesa" id="opciones"></div>
+    <div class="canales">
+      <div class="canal"><span class="icono" data-i="telefono"></span>[WhatsApp de la fundación]</div>
+      <div class="canal"><span class="icono" data-i="correo"></span>[Correo de la fundación]</div>
+      <div class="canal"><span class="icono" data-i="instagram"></span>[Instagram de la fundación]</div>
     </div>
-    <label class="campo">Me interesa
-      <select name="tipo"><option value="voluntariado">Ser voluntario</option><option value="inscripcion">Inscribirme en un programa</option>
-      <option value="donacion">Donar</option><option value="alianza">Ser aliado</option><option value="otro">Otro</option></select></label>
-    <label class="campo">Mensaje<textarea name="mensaje" required maxlength="3000"></textarea></label>
-    <label class="sr">No llenar<input name="sitio_web" tabindex="-1" autocomplete="off"></label>
-    <div id="msj"></div>
-    <button class="btn">Enviar</button>
-  </form>
+  </div>
+  <div class="tarjeta" id="caja">
+    <form id="f" class="form" novalidate>
+      <div class="form-titulo" id="titulo-form">Tus datos</div>
+      <label class="campo oculto" id="campo-programa">Programa
+        <select name="programa" id="sel-programa"></select></label>
+      <label class="campo">Tu nombre<input name="nombre" required maxlength="120" autocomplete="name"></label>
+      <div class="dos">
+        <label class="campo">Correo<input name="correo" type="email" required autocomplete="email"></label>
+        <label class="campo">WhatsApp o teléfono (opcional)<input name="telefono" type="tel" autocomplete="tel"></label>
+      </div>
+      <label class="campo">Mensaje<textarea name="mensaje" required maxlength="3000" id="mensaje"></textarea></label>
+      <input type="hidden" name="tipo" id="tipo" value="voluntariado">
+      <label class="sr">No llenar<input name="sitio_web" tabindex="-1" autocomplete="off"></label>
+      <div id="msj"></div>
+      <button class="btn">Enviar</button>
+      <p class="nota" style="margin:0">Usamos tus datos solo para responderte.</p>
+    </form>
+  </div>
 </section>
 </main>
 <script type="module">
-import { api, esc, numero, pesos, fecha, montarSitio, tarjetaProyecto, mensaje, $, $$ } from '/js/comun.js';
+import { api, esc, numero, pesos, fecha, montarSitio, tarjetaProyecto, mensaje, icono, $, $$ } from '/js/comun.js';
 montarSitio();
-const p = new URLSearchParams(location.search);
-if (p.get('tipo')) $('[name=tipo]').value = p.get('tipo');
-if (p.get('programa')) $('[name=mensaje]').value = 'Quiero inscribirme en: ' + p.get('programa');
+const OPC = [
+  ['voluntariado', 'corazon', 'Ser voluntario', 'Pon tus manos en las ollas y actividades', 'Cuéntanos qué te gustaría hacer y qué días tienes disponibles.'],
+  ['inscripcion', 'idea', 'Inscribirme', 'En un programa de la fundación', 'Cuéntanos por qué te interesa este programa.'],
+  ['donacion', 'moneda', 'Donar', 'Dinero, mercados o materiales', 'Cuéntanos qué te gustaría aportar.'],
+  ['alianza', 'alianza', 'Ser aliado', 'Empresas y organizaciones', 'Cuéntanos sobre tu organización y qué te gustaría construir con nosotros.'],
+  ['otro', 'mensaje', 'Otra cosa', 'Preguntas, ideas o propuestas', 'Escribe tu pregunta o idea.'],
+];
+$('#opciones').innerHTML = OPC.map(([v, ic, t, sub], i) => `<div class="opcion"${i === OPC.length - 1 ? ' style="grid-column:1/-1"' : ''}>
+  <input type="radio" name="op" id="op-${v}" value="${v}"><label for="op-${v}"><span class="icono">${icono(ic)}</span><span><b>${t}</b><small>${sub}</small></span></label></div>`).join('');
+$$('.canal .icono').forEach((e) => (e.innerHTML = icono(e.dataset.i)));
+const progs = (await api('/publico/programas')).programas;
+$('#sel-programa').innerHTML = progs.map((p) => `<option>${esc(p.nombre)}</option>`).join('');
+function elegir(v) {
+  const o = OPC.find((x) => x[0] === v) || OPC[0];
+  $('#op-' + o[0]).checked = true;
+  $('#tipo').value = o[0];
+  $('#titulo-form').textContent = o[2] + ' · tus datos';
+  $('#mensaje').placeholder = o[4];
+  $('#campo-programa').classList.toggle('oculto', o[0] !== 'inscripcion');
+}
+$('#opciones').addEventListener('change', (e) => elegir(e.target.value));
+const q = new URLSearchParams(location.search);
+elegir(q.get('tipo') || 'voluntariado');
+if (q.get('programa')) {
+  $('#sel-programa').value = q.get('programa');
+  if (q.get('tipo') === 'otro') $('#mensaje').value = 'Tengo una pregunta sobre ' + q.get('programa') + ': ';
+}
 $('#f').addEventListener('submit', async (e) => {
   e.preventDefault();
   const datos = Object.fromEntries(new FormData(e.target));
+  if (datos.tipo === 'inscripcion') datos.mensaje = `Programa: ${datos.programa}
+${datos.mensaje}`;
+  delete datos.programa;
   const b = e.target.querySelector('button'); b.disabled = true;
   try {
-    const r = await api('/publico/contacto', { metodo: 'POST', datos });
-    mensaje($('#msj'), r.mensaje); e.target.reset();
-  } catch (err) { mensaje($('#msj'), err.message, 'error'); }
-  b.disabled = false;
+    await api('/publico/contacto', { metodo: 'POST', datos });
+    $('#caja').innerHTML = `<div class="gracias"><div class="icono">${icono('check', 'style="width:36px;height:36px"')}</div>
+      <h2>¡Gracias, ${esc(datos.nombre.split(' ')[0])}!</h2><p style="margin:0">Recibimos tu mensaje. La coordinación te contactará pronto.</p>
+      <a class="btn sec" href="/programas.html">Ver los programas</a></div>`;
+  } catch (err) { mensaje($('#msj'), err.message, 'error'); b.disabled = false; }
 });
 </script>
 </body>

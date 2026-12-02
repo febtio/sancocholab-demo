@@ -37,12 +37,20 @@
   </div>
 
   <section class="seccion">
-    <div class="cont cifras" id="cifras" aria-live="polite">
-      <div class="cifra"><b>—</b><span>platos servidos en ollas comunitarias</span></div>
-      <div class="cifra"><b>—</b><span>manos voluntarias en las ollas</span></div>
-      <div class="cifra"><b>—</b><span>proyectos de la comunidad</span></div>
+    <div class="cont">
+      <div class="impacto-banda">
+        <div class="impacto-intro">
+          <h2>Lo que hemos cocinado juntos</h2>
+          <p>Cifras que salen directamente del registro de cada olla y de cada proyecto.</p>
+          <a href="/impacto.html">Ver impacto y transparencia →</a>
+        </div>
+        <div class="impacto-cifras" id="cifras" aria-live="polite">
+          <div class="dato"><div class="icono" data-ico="olla"></div><b data-cifra="0">0</b><span>platos servidos</span></div>
+          <div class="dato"><div class="icono" data-ico="corazon"></div><b data-cifra="0">0</b><span>manos voluntarias</span></div>
+          <div class="dato"><div class="icono" data-ico="brote"></div><b data-cifra="0">0</b><span>proyectos de la comunidad</span></div>
+        </div>
+      </div>
     </div>
-    <div class="cont" style="margin-top:32px"><a href="/impacto.html">Ver impacto y transparencia →</a></div>
   </section>
 
   <section class="seccion blanca">
@@ -83,15 +91,17 @@
   </section>
 </main>
 <script type="module">
-  import { api, esc, numero, montarSitio, tarjetaProyecto, $ } from '/js/comun.js';
+  import { api, esc, numero, montarSitio, tarjetaProyecto, icono, animarCifras, $ } from '/js/comun.js';
   montarSitio();
   try {
     const d = await api('/publico/inicio');
     const c = d.cifras;
-    $('#cifras').innerHTML = `
-      <div class="cifra"><b>${numero(c.platos_servidos)}</b><span>platos servidos en ${numero(c.ollas_realizadas)} ollas comunitarias</span></div>
-      <div class="cifra"><b>${numero(c.manos_voluntarias)}</b><span>manos voluntarias en las ollas</span></div>
-      <div class="cifra"><b>${numero(c.proyectos_publicados)}</b><span>proyectos creados por la comunidad</span></div>`;
+    $('#cifras').innerHTML = [
+      ['olla', c.platos_servidos, `platos servidos en ${numero(c.ollas_realizadas)} ollas comunitarias`],
+      ['corazon', c.manos_voluntarias, 'manos voluntarias que pusieron su tiempo'],
+      ['brote', c.proyectos_publicados, 'proyectos creados por la comunidad'],
+    ].map(([ic, n, t]) => `<div class="dato"><div class="icono">${icono(ic)}</div><b data-cifra="${Number(n) || 0}">0</b><span>${t}</span></div>`).join('');
+    animarCifras($('#cifras'));
     $('#receta').innerHTML = d.programas.map((p, i) => `
       <a class="fila-receta" href="/programas.html#p${p.id}">
         <span class="num">${String(i + 1).padStart(2, '0')}</span>

@@ -149,3 +149,39 @@ export function tarjetaProyecto(p, i = 0) {
     <div class="mini-txt"><span class="etiqueta">${esc(p.tema)}</span><h3>${esc(p.titulo)}</h3>${p.anio ? `<small>${esc(p.anio)}</small>` : ''}</div>
   </a>`;
 }
+
+// ---------- Iconos (trazo, heredan el color del texto) ----------
+const RUTAS = {
+  olla: '<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h20"/><path d="M9 6.5c0-1 1-1.5 1-2.5M13 6.5c0-1 1-1.5 1-2.5"/>',
+  corazon: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  brote: '<path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7z"/><path d="M12 14c0-3-2.5-5.5-7-5.5 0 3 2.5 5.5 7 5.5z"/>',
+  idea: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+  libro: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7h7M8 11h5"/>',
+  alianza: '<path d="M8 13l3 3a1.5 1.5 0 0 0 2-2"/><path d="M11 10l3.5 3.5a1.5 1.5 0 0 0 2-2L12 7l-3 3a1.5 1.5 0 0 1-2-2l3-3h3l5 5"/><path d="M2 8l4-4 3 3M22 8l-3 3"/>',
+  moneda: '<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.4-.9-1.4-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1.1 0-2.1-.6-2.5-1.5M12 6.5v11"/>',
+  mensaje: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  telefono: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  correo: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  personas: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+};
+export const icono = (n, extra = '') => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" ${extra}>${RUTAS[n] || RUTAS.olla}</svg>`;
+
+// Cuenta hacia arriba cuando las cifras entran en pantalla
+export function animarCifras(raiz) {
+  const els = raiz.querySelectorAll('[data-cifra]');
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pintar = (el, v) => (el.textContent = Math.round(v).toLocaleString('es-CO'));
+  const correr = (el) => {
+    const fin = Number(el.dataset.cifra) || 0;
+    if (quieto || fin === 0) return pintar(el, fin);
+    const t0 = performance.now(), dur = 1400;
+    const paso = (t) => { const k = Math.min(1, (t - t0) / dur); pintar(el, fin * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+  };
+  if (!('IntersectionObserver' in window)) return els.forEach(correr);
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { correr(e.target); io.unobserve(e.target); } }), { threshold: 0.4 });
+  els.forEach((el) => io.observe(el));
+}
