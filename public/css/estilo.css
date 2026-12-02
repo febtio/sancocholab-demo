@@ -513,3 +513,16 @@ body.sin-scroll .asistente-btn, body.sin-scroll .asistente { display: none; }
 .pie-ayuda { display: block; margin-top: 8px; max-width: 240px; font-size: 13px; opacity: .85; }
 .pie-app .pie-ayuda.oculto { display: none !important; }
 @media (min-width: 901px) { .pie .cols { display: grid; grid-template-columns: repeat(4, minmax(0, auto)); gap: 32px; } }
+
+/* Pie en celular: compacto, en dos columnas */
+@media (max-width: 900px) {
+  .pie { padding-top: 28px; font-size: 13px; line-height: 1.5; }
+  .pie .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; }
+  .pie strong { font-size: 13px; letter-spacing: .5px; margin-bottom: 4px; }
+  .pie .pie-app { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px;
+    padding-top: 14px; border-top: 1px solid rgba(255,255,255,.12); }
+  .pie .pie-app strong { grid-column: 1 / -1; }
+  .pie-instalar { margin-top: 0; padding: 6px 12px; font-size: 12px; }
+  .pie-ayuda { grid-column: 1 / -1; max-width: none; font-size: 12px; }
+  .pie .marca { font-size: 13vw; padding-top: 18px; }
+}

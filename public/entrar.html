@@ -20,8 +20,8 @@
   .acceso-marca ul { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 12px; color: #fde8eb; font-size: 15px; }
   .acceso-marca li { display: flex; gap: 10px; align-items: flex-start; }
   .acceso-marca li svg { flex: none; margin-top: 2px; }
-  .acceso-marca a.volver { color: #fff; font-size: 14px; opacity: .85; text-decoration: none; }
-  .acceso-marca a.volver:hover { opacity: 1; text-decoration: underline; }
+  .volver-inicio { justify-self: start; display: inline-flex; align-items: center; gap: 6px; color: var(--gris); font-size: 14px; text-decoration: none; margin-bottom: 4px; }
+  .volver-inicio:hover { color: var(--vino); }
   .acceso-form { display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
   .acceso-caja { width: 100%; max-width: 380px; display: grid; gap: 18px; }
   .acceso-caja h2 { font-size: 30px; color: var(--vino); text-transform: uppercase; }
@@ -46,7 +46,7 @@
   <section class="acceso-marca">
     <div class="fila-acc" style="justify-content:space-between">
       <a class="logo" href="/"><div class="sello" aria-hidden="true">SCL</div><span>SancochoLab</span></a>
-      <div class="fila-acc" style="gap:12px"><span id="sel-idioma"></span><a class="volver" href="/">← Volver al sitio</a></div>
+      <span id="sel-idioma"></span>
     </div>
     <div>
       <h1>Área de<br>miembros</h1>
@@ -61,6 +61,7 @@
 
   <section class="acceso-form">
     <div class="acceso-caja">
+      <a class="volver-inicio" href="/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Volver al sitio web</a>
       <h2>Entrar</h2>
       <p class="sub">Usa el correo con el que la fundación te registró.</p>
       <form id="f" class="form">

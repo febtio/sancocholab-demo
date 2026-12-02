@@ -102,7 +102,7 @@ const EN = {
   '[Instagram de la fundación]': '[Foundation Instagram]', 'Recibimos tu mensaje. La coordinación te contactará pronto.': 'We received your message. Our coordination team will contact you soon.',
   'Ver los programas': 'See the programs',
   // Entrar
-  'Área de': 'Members', 'miembros': 'area', '← Volver al sitio': '← Back to the site', 'Entrar': 'Sign in', 'Usa el correo con el que la fundación te registró.': 'Use the email the foundation registered you with.',
+  'Área de': 'Members', 'miembros': 'area', '← Volver al sitio': '← Back to the site', 'Volver al sitio web': 'Back to the website', 'Entrar': 'Sign in', 'Usa el correo con el que la fundación te registró.': 'Use the email the foundation registered you with.',
   'Contraseña': 'Password', '¿No tienes cuenta? La coordinación crea las cuentas.': "Don't have an account? Our coordination team creates them.",
   '¿Probando el demo?': 'Trying the demo?', 'Elige un rol y escribe la contraseña de la guía.': 'Pick a role and type the password from the guide.',
   'Organiza las ollas: presupuesto, facturas y aprobaciones.': 'Run the community kitchens: budget, invoices and approvals.', 'Sube y edita tus proyectos, fotos y videos.': 'Upload and edit your projects, photos and videos.',
