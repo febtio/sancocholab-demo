@@ -79,7 +79,6 @@ export function montarSitio() {
       <div class="acciones">
         <a class="miembros" href="/entrar.html">Miembros</a>
         <a class="btn rojo" href="/apoyanos.html">Apóyanos</a>
-        <button class="btn sec instalar oculto" type="button">${icono('descargar')} Instalar la app</button>
       </div>
       </div>
       ${selectorIdioma()}
@@ -97,7 +96,6 @@ export function montarSitio() {
   enc.querySelectorAll('.cajon a').forEach((a) => a.addEventListener('click', () => abrir(false)));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') abrir(false); });
   addEventListener('resize', () => { if (innerWidth > 900) abrir(false); });
-  prepararApp(enc.querySelector('.instalar'));
   addEventListener('scroll', () => enc.classList.toggle('con-borde', scrollY > 10), { passive: true });
 
   const pie = document.createElement('footer');
@@ -107,9 +105,14 @@ export function montarSitio() {
       <div><strong>Contacto</strong><a href="/contacto.html">Escríbenos</a><br><span>[correo de la fundación]</span></div>
       <div><strong>Síguenos</strong><span>[Instagram · YouTube · Facebook]</span></div>
       <div><strong>La fundación</strong><a href="/nosotros.html">Nosotros</a> · <a href="/impacto.html">Impacto y transparencia</a> · <a href="/entrar.html">Área de miembros</a></div>
+      <div class="pie-app"><strong>La app</strong><span>Lleva SancochoLab en tu celular.</span>
+        <button class="pie-instalar" type="button">${icono('descargar')} <span>Instalar la app</span></button>
+        <small class="pie-ayuda oculto"></small></div>
     </div>
     <div class="marca" aria-hidden="true">SancochoLab</div>`;
   document.body.append(pie);
+  prepararApp(pie.querySelector('.pie-instalar'), pie.querySelector('.pie-ayuda'));
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) pie.querySelector('.pie-app').remove();
   montarAsistente();
   conectarSelector(enc);
   iniciarIdioma();
@@ -208,23 +211,25 @@ export function animarCifras(raiz) {
   els.forEach((el) => io.observe(el));
 }
 
-// App instalable (PWA): registra el service worker y ofrece "Instalar la app" cuando el navegador lo permite
+// App instalable (PWA): registra el service worker; el botón del pie instala la app
+// (Android/Chrome) o explica cómo hacerlo (iPhone y navegadores sin instalación directa).
 let avisoInstalar = null;
-addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  avisoInstalar = e;
-  document.querySelectorAll('.instalar').forEach((b) => b.classList.remove('oculto'));
-});
-addEventListener('appinstalled', () => document.querySelectorAll('.instalar').forEach((b) => b.classList.add('oculto')));
-export function prepararApp(boton) {
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); avisoInstalar = e; });
+export function prepararApp(boton, ayuda) {
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
   if (!boton) return;
-  if (avisoInstalar) boton.classList.remove('oculto');
   boton.addEventListener('click', async () => {
-    if (!avisoInstalar) return;
-    avisoInstalar.prompt();
-    await avisoInstalar.userChoice;
-    avisoInstalar = null;
-    boton.classList.add('oculto');
+    if (avisoInstalar) {
+      avisoInstalar.prompt();
+      await avisoInstalar.userChoice;
+      avisoInstalar = null;
+      return;
+    }
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const en = document.documentElement.lang === 'en';
+    ayuda.textContent = ios
+      ? (en ? 'On iPhone: tap Share, then “Add to Home Screen”.' : 'En iPhone: toca Compartir y luego “Agregar a inicio”.')
+      : (en ? 'Open your browser menu (⋮) and choose “Install app” or “Add to Home screen”.' : 'Abre el menú del navegador (⋮) y elige “Instalar app” o “Agregar a pantalla principal”.');
+    ayuda.classList.remove('oculto');
   });
 }

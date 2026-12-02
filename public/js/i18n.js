@@ -19,7 +19,7 @@ const EN = {
   '¡Hola! ¿Qué quieres saber? Puedo ayudarte a inscribirte, encontrar proyectos o apoyar a la fundación.': 'Hi! What would you like to know? I can help you sign up, find projects or support the foundation.',
   'Enviar': 'Send', 'Escríbenos': 'Write to us', 'Síguenos': 'Follow us', 'La fundación': 'The foundation', 'Área de miembros': 'Members area',
   '[correo de la fundación]': '[foundation email]', '[Instagram · YouTube · Facebook]': '[Instagram · YouTube · Facebook]',
-  'Fundación SancochoLab': 'SancochoLab Foundation', 'Sitio de demostración': 'Demo site', 'Instalar la app': 'Install the app', 'Todos': 'All',
+  'Fundación SancochoLab': 'SancochoLab Foundation', 'Sitio de demostración': 'Demo site', 'Instalar la app': 'Install the app', 'La app': 'The app', 'Lleva SancochoLab en tu celular.': 'Take SancochoLab on your phone.', 'Todos': 'All',
   // Inicio
   'Cocinamos': 'We cook up', 'comunidad.': 'community.', 'Hecho': 'Made', 'en': 'in', 'comunidad': 'community',
   '[Aquí va una foto documental real: manos sirviendo de la olla, vapor, gente alrededor]': '[A real documentary photo goes here: hands serving from the pot, steam, people around]',

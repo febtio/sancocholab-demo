@@ -41,7 +41,6 @@ export async function iniciarPanel() {
     <a class="volver-sitio" href="/">← Volver al sitio web</a>
     <div class="quien"><div><b>${esc(yo.usuario.nombre)}</b>${esc(yo.rol.nombre)}</div>
       <button class="btn blanco peq" id="salir">Cerrar sesión</button></div>
-    <button class="btn blanco peq instalar oculto" type="button">${icono('descargar')} Instalar la app</button>
     </div>`;
   const panel = $('.panel');
   panel.prepend(lateral);
@@ -54,7 +53,7 @@ export async function iniciarPanel() {
   };
   bm.addEventListener('click', () => abrir(!lateral.classList.contains('abierto')));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') abrir(false); });
-  prepararApp(lateral.querySelector('.instalar'));
+  prepararApp();
   $('#salir').addEventListener('click', async () => {
     await api('/auth/salir', { metodo: 'POST' });
     location.href = '/entrar.html';
