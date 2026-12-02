@@ -7,6 +7,7 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+html, body { overflow-x: clip; }
 body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.55 var(--cuerpo); }
 img { max-width: 100%; display: block; }
 a { color: var(--vino); }
