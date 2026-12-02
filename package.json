@@ -1,0 +1,18 @@
+{
+  "name": "sancocholab-demo",
+  "private": true,
+  "type": "module",
+  "description": "Sitio y sistema de gestión de la Fundación SancochoLab (Cloudflare Pages + D1 + R2)",
+  "scripts": {
+    "dev": "wrangler pages dev",
+    "db:migrar:local": "wrangler d1 migrations apply sancocholab-demo --local",
+    "db:semilla:local": "wrangler d1 execute sancocholab-demo --local --file seed/demo.sql",
+    "db:migrar": "wrangler d1 migrations apply sancocholab-demo --remote",
+    "db:semilla": "wrangler d1 execute sancocholab-demo --remote --file seed/demo.sql",
+    "semilla:generar": "python3 scripts/generar_semilla.py",
+    "probar": "node scripts/probar.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

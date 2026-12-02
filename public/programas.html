@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programas — SancochoLab</title>
+<meta name="description" content="Programas de SancochoLab: ollas comunitarias, Sancochando ideas, voluntariado y formación.">
+<meta property="og:title" content="Programas — SancochoLab">
+<meta property="og:description" content="Programas de SancochoLab: ollas comunitarias, Sancochando ideas, voluntariado y formación.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+<main>
+<section class="cont cabecera-pag">
+  <div class="antetitulo">Participa</div>
+  <h1 class="titulo-grande">Programas</h1>
+  <p>Todos nuestros programas son gratuitos. Elige uno e inscríbete: la coordinación te contacta.</p>
+</section>
+<section class="seccion blanca" style="padding-top:48px"><div class="cont rejilla" id="lista" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div></section>
+</main>
+<script type="module">
+import { api, esc, numero, pesos, fecha, montarSitio, tarjetaProyecto, mensaje, $, $$ } from '/js/comun.js';
+montarSitio();
+const d = await api('/publico/programas');
+$('#lista').innerHTML = d.programas.map((p, i) => `
+  <article class="tarjeta" id="p${p.id}" style="display:flex;flex-direction:column;gap:14px">
+    <span style="font:500 24px var(--titular);color:var(--rojo)">${String(i + 1).padStart(2, '0')}</span>
+    <h2 style="font-size:36px;text-transform:uppercase;color:var(--vino)">${esc(p.nombre)}</h2>
+    <p style="margin:0;flex:1">${esc(p.descripcion)}</p>
+    <p class="nota" style="margin:0">${esc([p.costo, p.meta].filter(Boolean).join(' · '))}</p>
+    <a class="btn" href="/contacto.html?tipo=inscripcion&programa=${encodeURIComponent(p.nombre)}">Inscribirme</a>
+  </article>`).join('');
+</script>
+</body>
+</html>

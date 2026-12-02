@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contacto — SancochoLab</title>
+<meta name="description" content="Escríbele a SancochoLab: voluntariado, donaciones, alianzas e inscripciones.">
+<meta property="og:title" content="Contacto — SancochoLab">
+<meta property="og:description" content="Escríbele a SancochoLab: voluntariado, donaciones, alianzas e inscripciones.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+<main>
+<section class="cont cabecera-pag" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:48px;align-items:start">
+  <div><div class="antetitulo">Contacto</div><h1 class="titulo-grande">Hablemos</h1>
+    <p>Cuéntanos qué te interesa y la coordinación te responde.</p>
+    <p class="nota">[WhatsApp, correo y redes de la fundación: pendientes.]</p></div>
+  <form id="f" class="tarjeta form" novalidate>
+    <label class="campo">Tu nombre<input name="nombre" required maxlength="120" autocomplete="name"></label>
+    <div class="dos">
+      <label class="campo">Correo<input name="correo" type="email" required autocomplete="email"></label>
+      <label class="campo">Teléfono (opcional)<input name="telefono" type="tel" autocomplete="tel"></label>
+    </div>
+    <label class="campo">Me interesa
+      <select name="tipo"><option value="voluntariado">Ser voluntario</option><option value="inscripcion">Inscribirme en un programa</option>
+      <option value="donacion">Donar</option><option value="alianza">Ser aliado</option><option value="otro">Otro</option></select></label>
+    <label class="campo">Mensaje<textarea name="mensaje" required maxlength="3000"></textarea></label>
+    <label class="sr">No llenar<input name="sitio_web" tabindex="-1" autocomplete="off"></label>
+    <div id="msj"></div>
+    <button class="btn">Enviar</button>
+  </form>
+</section>
+</main>
+<script type="module">
+import { api, esc, numero, pesos, fecha, montarSitio, tarjetaProyecto, mensaje, $, $$ } from '/js/comun.js';
+montarSitio();
+const p = new URLSearchParams(location.search);
+if (p.get('tipo')) $('[name=tipo]').value = p.get('tipo');
+if (p.get('programa')) $('[name=mensaje]').value = 'Quiero inscribirme en: ' + p.get('programa');
+$('#f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const datos = Object.fromEntries(new FormData(e.target));
+  const b = e.target.querySelector('button'); b.disabled = true;
+  try {
+    const r = await api('/publico/contacto', { metodo: 'POST', datos });
+    mensaje($('#msj'), r.mensaje); e.target.reset();
+  } catch (err) { mensaje($('#msj'), err.message, 'error'); }
+  b.disabled = false;
+});
+</script>
+</body>
+</html>

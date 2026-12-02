@@ -1,0 +1,153 @@
+// Utilidades compartidas del sitio público y del panel.
+export const esc = (v) =>
+  String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+export const $ = (s, r = document) => r.querySelector(s);
+export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+export async function api(ruta, { metodo = 'GET', datos, form } = {}) {
+  const op = { method: metodo, headers: {}, credentials: 'same-origin' };
+  if (form) op.body = form;
+  else if (datos !== undefined) { op.body = JSON.stringify(datos); op.headers['content-type'] = 'application/json'; }
+  const r = await fetch('/api' + ruta, op);
+  const tipo = r.headers.get('content-type') || '';
+  const cuerpo = tipo.includes('json') ? await r.json() : await r.text();
+  if (!r.ok) {
+    const e = new Error((cuerpo && cuerpo.error) || 'Error de conexión.');
+    e.estado = r.status;
+    throw e;
+  }
+  return cuerpo;
+}
+
+export const pesos = (n) => (n === null || n === undefined ? '—' : '$' + Math.round(n).toLocaleString('es-CO'));
+export const fecha = (f) => {
+  if (!f) return '—';
+  const d = new Date(f.length === 10 ? f + 'T12:00:00' : f.replace(' ', 'T') + 'Z');
+  return d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+export const numero = (n) => (n === null || n === undefined ? '—' : Number(n).toLocaleString('es-CO'));
+
+export function mensaje(el, texto, tipo = 'ok') {
+  el.innerHTML = texto ? `<div class="msj ${tipo}" role="${tipo === 'error' ? 'alert' : 'status'}">${esc(texto)}</div>` : '';
+}
+
+// Comprime una foto en el navegador antes de subirla (máx. 1600 px de lado, ~0,3–0,5 MB)
+export async function comprimirImagen(archivo, maxLado = 1600, calidad = 0.8) {
+  if (!archivo || !/^image\/(jpeg|png|webp|heic|heif)$/i.test(archivo.type)) return archivo;
+  const bmp = await createImageBitmap(archivo).catch(() => null);
+  if (!bmp) return archivo;
+  const k = Math.min(1, maxLado / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k);
+  c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise((res) => c.toBlob(res, 'image/webp', calidad));
+  if (!blob) return archivo;
+  const nombre = (archivo.name || 'foto').replace(/\.[^.]+$/, '') + '.webp';
+  return new File([blob], nombre, { type: 'image/webp' });
+}
+
+export const kb = (b) => (b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB');
+
+// ---------- Encabezado, pie y asistente del sitio público ----------
+const MENU = [
+  ['/nosotros.html', 'Nosotros'],
+  ['/programas.html', 'Programas'],
+  ['/proyectos.html', 'Proyectos'],
+  ['/impacto.html', 'Impacto'],
+  ['/contacto.html', 'Contacto'],
+];
+
+export function montarSitio() {
+  const aqui = location.pathname;
+  const enc = document.createElement('header');
+  enc.className = 'enc';
+  enc.innerHTML = `
+    <div class="aviso-demo">Sitio de demostración — los datos marcados [DEMO] son ficticios.</div>
+    <div class="cont">
+      <a class="logo" href="/"><div class="sello" aria-hidden="true">SCL</div><span>SancochoLab</span></a>
+      <button class="boton-menu" aria-label="Abrir menú" aria-expanded="false">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="menu" aria-label="Menú principal">
+        ${MENU.map(([u, t]) => `<a href="${u}"${aqui === u ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
+      </nav>
+      <div class="acciones">
+        <a class="miembros" href="/entrar.html">Miembros</a>
+        <a class="btn rojo" href="/apoyanos.html">Apóyanos</a>
+      </div>
+    </div>`;
+  document.body.prepend(enc);
+  const bm = enc.querySelector('.boton-menu');
+  bm.addEventListener('click', () => {
+    const abierto = enc.classList.toggle('abierto');
+    bm.setAttribute('aria-expanded', abierto);
+  });
+  addEventListener('scroll', () => enc.classList.toggle('con-borde', scrollY > 10), { passive: true });
+
+  const pie = document.createElement('footer');
+  pie.className = 'pie';
+  pie.innerHTML = `
+    <div class="cont cols">
+      <div><strong>Contacto</strong><a href="/contacto.html">Escríbenos</a><br><span>[correo de la fundación]</span></div>
+      <div><strong>Síguenos</strong><span>[Instagram · YouTube · Facebook]</span></div>
+      <div><strong>La fundación</strong><a href="/nosotros.html">Nosotros</a> · <a href="/impacto.html">Impacto y transparencia</a> · <a href="/entrar.html">Área de miembros</a></div>
+    </div>
+    <div class="marca" aria-hidden="true">SancochoLab</div>`;
+  document.body.append(pie);
+  montarAsistente();
+}
+
+function montarAsistente() {
+  const btn = document.createElement('button');
+  btn.className = 'btn asistente-btn';
+  btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg> Pregúntale a la olla`;
+  const caja = document.createElement('section');
+  caja.className = 'asistente oculto';
+  caja.setAttribute('aria-label', 'Asistente Pregúntale a la olla');
+  caja.innerHTML = `
+    <header>Pregúntale a la olla <button aria-label="Cerrar asistente">×</button></header>
+    <div class="hilo" aria-live="polite"><div class="burbuja">¡Hola! ¿Qué quieres saber? Puedo ayudarte a inscribirte, encontrar proyectos o apoyar a la fundación.</div></div>
+    <form><label class="sr" for="preg">Tu pregunta</label><input id="preg" maxlength="400" placeholder="Escribe tu pregunta…" autocomplete="off" required>
+    <button class="btn peq" aria-label="Enviar">→</button></form>`;
+  document.body.append(btn, caja);
+  const hilo = caja.querySelector('.hilo');
+  const alternar = () => { caja.classList.toggle('oculto'); if (!caja.classList.contains('oculto')) caja.querySelector('input').focus(); };
+  btn.addEventListener('click', alternar);
+  caja.querySelector('header button').addEventListener('click', alternar);
+  caja.querySelector('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const inp = caja.querySelector('input');
+    const p = inp.value.trim();
+    if (!p) return;
+    inp.value = '';
+    hilo.insertAdjacentHTML('beforeend', `<div class="burbuja yo">${esc(p)}</div>`);
+    const pensando = document.createElement('div');
+    pensando.className = 'burbuja';
+    pensando.textContent = '…';
+    hilo.append(pensando);
+    hilo.scrollTop = hilo.scrollHeight;
+    try {
+      const r = await api('/publico/asistente', { metodo: 'POST', datos: { pregunta: p } });
+      // La respuesta de la IA se muestra como texto; los enlaces internos se vuelven clicables
+      let html = esc(r.respuesta).replace(/(\/[a-z\-]+\.html(?:\?[\w=&]+)?)/g, '<a href="$1">$1</a>');
+      if (r.enlaces) html += r.enlaces.map((x) => `<br><a href="${esc(x.u)}">${esc(x.t)} →</a>`).join('');
+      pensando.innerHTML = html;
+    } catch {
+      pensando.textContent = 'No pude responder ahora. Intenta de nuevo o escríbenos en Contacto.';
+    }
+    hilo.scrollTop = hilo.scrollHeight;
+  });
+}
+
+// Tarjeta de proyecto (usada en inicio y en proyectos)
+const TONOS = ['#A70D3C', '#DF3131', '#323232', '#7d0a2d'];
+export function tarjetaProyecto(p, i = 0) {
+  return `<a class="tarjeta-p" href="/proyecto.html?id=${p.id}" style="background:${TONOS[i % 4]}">
+    ${p.portada ? `<img src="${esc(p.portada)}" alt="" loading="lazy">` : ''}
+    <span class="etiqueta">${esc(p.tema)}</span>
+    <h3>${esc(p.titulo)}</h3>
+    ${p.anio ? `<span>${esc(p.anio)}</span>` : ''}
+  </a>`;
+}

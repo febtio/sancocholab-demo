@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SancochoLab — Cocinamos comunidad</title>
+<meta name="description" content="SancochoLab es una comunidad en Colombia: ollas comunitarias, formación y voluntariado para construir formas más justas, afectivas y resilientes de habitar el mundo.">
+<meta property="og:title" content="SancochoLab — Cocinamos comunidad">
+<meta property="og:description" content="Ollas comunitarias, formación y voluntariado en Colombia.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+<main>
+  <section class="cont portada" style="padding-top:24px">
+    <h1>Cocinamos<br>comunidad.</h1>
+    <div class="fila">
+      <div class="foto">
+        <div class="sello-giro">Hecho<br>en<br>comunidad</div>
+        <span>[Aquí va una foto documental real: manos sirviendo de la olla, vapor, gente alrededor]</span>
+      </div>
+      <div class="texto">
+        <p>SancochoLab es más que un proyecto: es una comunidad. Nos mueve el deseo de construir juntos, desde lo cotidiano y lo simbólico, formas más justas, afectivas y resilientes de habitar el mundo.</p>
+        <div class="botones">
+          <a class="btn" href="/programas.html">Participa</a>
+          <a class="btn sec" href="/apoyanos.html">Apóyanos</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cinta-caja" aria-hidden="true">
+    <div class="cinta"><span>Ollas comunitarias ✺ Formación ✺ Voluntariado ✺ Juventudes ✺ Arte y cultura ✺</span><span>Ollas comunitarias ✺ Formación ✺ Voluntariado ✺ Juventudes ✺ Arte y cultura ✺</span></div>
+  </div>
+
+  <section class="seccion">
+    <div class="cont cifras" id="cifras" aria-live="polite">
+      <div class="cifra"><b>—</b><span>platos servidos en ollas comunitarias</span></div>
+      <div class="cifra"><b>—</b><span>manos voluntarias en las ollas</span></div>
+      <div class="cifra"><b>—</b><span>proyectos de la comunidad</span></div>
+    </div>
+    <div class="cont" style="margin-top:32px"><a href="/impacto.html">Ver impacto y transparencia →</a></div>
+  </section>
+
+  <section class="seccion blanca">
+    <div class="cont">
+      <div class="cabeza"><h2 class="titulo-grande">La receta</h2><p>Cuatro ingredientes, una misma olla. Elige por dónde quieres entrar.</p></div>
+      <div class="receta" id="receta"></div>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="cont cabeza"><h2 class="titulo-grande">Lo que<br>se cocina</h2><a class="mayus" href="/proyectos.html" style="font-family:var(--titular);font-size:18px">Ver todos los proyectos →</a></div>
+    <div class="carrusel" id="proyectos"></div>
+  </section>
+
+  <section class="seccion vino">
+    <div class="cont">
+      <p style="font:500 clamp(36px,5.5vw,80px)/1.05 var(--titular);text-transform:uppercase;margin:0">“Nos mueve el deseo de construir juntos, desde lo cotidiano y lo simbólico.”</p>
+      <p style="color:#ffd6dc;margin-top:24px">[Nombre del fundador] · Fundador de SancochoLab</p>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="cont">
+      <h2 class="titulo-grande" style="margin-bottom:40px">Súmate<br>a la olla</h2>
+      <div class="sumate">
+        <a class="bloque b1" href="/apoyanos.html#donar"><b>Dona</b><span>Tu aporte llena una olla →</span></a>
+        <a class="bloque b2" href="/apoyanos.html#aliados"><b>Sé aliado</b><span>Construyamos juntos →</span></a>
+        <a class="bloque b3" href="/contacto.html?tipo=voluntariado"><b>Voluntario</b><span>Pon las manos →</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+<script type="module">
+  import { api, esc, numero, montarSitio, tarjetaProyecto, $ } from '/js/comun.js';
+  montarSitio();
+  try {
+    const d = await api('/publico/inicio');
+    const c = d.cifras;
+    $('#cifras').innerHTML = `
+      <div class="cifra"><b>${numero(c.platos_servidos)}</b><span>platos servidos en ${numero(c.ollas_realizadas)} ollas comunitarias</span></div>
+      <div class="cifra"><b>${numero(c.manos_voluntarias)}</b><span>manos voluntarias en las ollas</span></div>
+      <div class="cifra"><b>${numero(c.proyectos_publicados)}</b><span>proyectos creados por la comunidad</span></div>`;
+    $('#receta').innerHTML = d.programas.map((p, i) => `
+      <a class="fila-receta" href="/programas.html#p${p.id}">
+        <span class="num">${String(i + 1).padStart(2, '0')}</span>
+        <span class="nom">${esc(p.nombre)}</span>
+        <span class="meta">${esc(p.meta || '')}</span>
+        <span class="flecha" aria-hidden="true">→</span>
+      </a>`).join('');
+    $('#proyectos').innerHTML = d.proyectos.map(tarjetaProyecto).join('') || '<p class="cont">Pronto verás aquí los proyectos de la comunidad.</p>';
+  } catch (e) {
+    console.error(e);
+  }
+</script>
+</body>
+</html>

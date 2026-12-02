@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Área de miembros — SancochoLab</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+<main class="cont">
+  <div class="entrar-caja">
+    <a class="logo" href="/" style="margin-bottom:24px"><div class="sello" aria-hidden="true">SCL</div><span>SancochoLab</span></a>
+    <h1 class="titulo-grande" style="font-size:56px;margin-bottom:24px">Área de<br>miembros</h1>
+    <form id="f" class="tarjeta form">
+      <label class="campo">Correo<input name="correo" type="email" required autocomplete="username"></label>
+      <label class="campo">Contraseña<input name="clave" type="password" required autocomplete="current-password"></label>
+      <div id="msj"></div>
+      <button class="btn">Entrar</button>
+      <p class="nota" style="margin:0">¿No tienes cuenta? La coordinación crea las cuentas de los miembros. <a href="/contacto.html">Escríbenos</a>.</p>
+    </form>
+    <section class="tarjeta" style="margin-top:20px;background:var(--alerta-f)">
+      <h2 style="font-size:22px;color:var(--alerta)">Cuentas de demostración</h2>
+      <p class="nota" style="margin:8px 0 12px">Elige un rol para probar el sistema. La contraseña de las cuentas demo está en la guía del demo.</p>
+      <div class="fila-acc" id="demo"></div>
+    </section>
+  </div>
+</main>
+<script type="module">
+  import { api, mensaje, esc, $ } from '/js/comun.js';
+  const demo = [['Administración', 'admin'], ['Coordinación', 'coordinacion'], ['Tesorería', 'tesoreria'], ['Responsable de olla', 'responsable'], ['Miembro', 'miembro']];
+  $('#demo').innerHTML = demo.map(([t, c]) => `<button type="button" class="btn sec peq" data-c="${c}@demo.sancocholab.org">${esc(t)}</button>`).join('');
+  $('#demo').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    $('[name=correo]').value = b.dataset.c;
+    $('[name=clave]').focus();
+  });
+  $('#f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const b = e.target.querySelector('button');
+    b.disabled = true;
+    try {
+      await api('/auth/entrar', { metodo: 'POST', datos: Object.fromEntries(new FormData(e.target)) });
+      const v = new URLSearchParams(location.search).get('volver');
+      location.href = v && v.startsWith('/app/') ? v : '/app/';
+    } catch (err) {
+      mensaje($('#msj'), err.message, 'error');
+      b.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

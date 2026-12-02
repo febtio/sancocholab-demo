@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usuarios y roles — Área de miembros SancochoLab</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+<div class="panel"><main class="contenido" id="contenido"><p>Cargando…</p></main></div>
+<script type="module">
+import { api, esc, pesos, fecha, numero, mensaje, comprimirImagen, $, $$ } from '/js/comun.js';
+import { iniciarPanel, estado, dialogo, ESTADOS_OLLA, ESTADOS_PROYECTO } from '/js/panel.js';
+import { pintarMedios } from '/js/medios.js';
+const ctx = await iniciarPanel();
+const C = $('#contenido');
+const qs = new URLSearchParams(location.search);
+async function cargar() {
+  const d = await api('/usuarios');
+  const opRol = (sel) => Object.entries(d.roles).map(([k, r]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(r.nombre)}</option>`).join('');
+  C.innerHTML = `<div class="fila-acc" style="justify-content:space-between"><h1>Usuarios y roles</h1><button class="btn" id="nuevo">+ Nuevo usuario</button></div>
+    <section class="tarjeta"><h2 style="font-size:22px;margin-bottom:8px">Qué puede hacer cada rol</h2>
+      ${Object.values(d.roles).map((r) => `<p style="margin:6px 0"><b>${esc(r.nombre)}:</b> ${esc(r.descripcion)}</p>`).join('')}</section>
+    <div id="msj"></div>
+    <div class="tarjeta tabla-caja"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>
+      ${d.usuarios.map((u) => `<tr><td><b>${esc(u.nombre)}</b></td><td>${esc(u.correo)}</td>
+        <td><select data-rol="${u.id}" aria-label="Rol de ${esc(u.nombre)}">${opRol(u.rol)}</select></td>
+        <td>${u.activo ? '<span class="estado aprobado">Activo</span>' : '<span class="estado cancelada">Inactivo</span>'}</td>
+        <td><div class="fila-acc"><button class="btn sec peq" data-act="${u.id}" data-v="${u.activo ? 0 : 1}">${u.activo ? 'Desactivar' : 'Activar'}</button>
+          <button class="btn sec peq" data-clave="${u.id}">Nueva contraseña</button></div></td></tr>`).join('')}</tbody></table></div>`;
+  const put = async (id, datos) => { try { await api('/usuarios/' + id, { metodo: 'PUT', datos }); cargar(); } catch (e) { mensaje($('#msj'), e.message, 'error'); } };
+  $$('[data-rol]').forEach((s) => s.addEventListener('change', () => put(s.dataset.rol, { rol: s.value })));
+  $$('[data-act]').forEach((b) => b.addEventListener('click', () => put(b.dataset.act, { activo: b.dataset.v === '1' })));
+  $$('[data-clave]').forEach((b) => b.addEventListener('click', () => {
+    const dl = dialogo(`<h2>Nueva contraseña</h2><form class="form"><label class="campo">Contraseña (mín. 8 caracteres)<input name="c" type="text" minlength="8" required autocomplete="off"></label>
+      <p class="nota" style="margin:0">Compártela con la persona por un canal seguro; ella puede cambiarla en "Mi cuenta".</p>
+      <div class="fila-acc"><button class="btn">Guardar</button><button type="button" class="btn sec" onclick="this.closest('dialog').close()">Cancelar</button></div></form>`);
+    dl.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); put(b.dataset.clave, { clave: e.target.c.value }); dl.close(); });
+  }));
+  $('#nuevo').addEventListener('click', () => {
+    const dl = dialogo(`<h2>Nuevo usuario</h2><form class="form">
+      <label class="campo">Nombre<input name="nombre" required maxlength="120"></label>
+      <label class="campo">Correo<input name="correo" type="email" required></label>
+      <div class="dos"><label class="campo">Rol<select name="rol">${opRol('miembro')}</select></label><label class="campo">Teléfono (opcional)<input name="telefono"></label></div>
+      <label class="campo">Contraseña inicial (mín. 8)<input name="clave" type="text" minlength="8" required autocomplete="off"></label>
+      <div id="m"></div><div class="fila-acc"><button class="btn">Crear</button><button type="button" class="btn sec" onclick="this.closest('dialog').close()">Cancelar</button></div></form>`);
+    dl.querySelector('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try { await api('/usuarios', { metodo: 'POST', datos: Object.fromEntries(new FormData(e.target)) }); dl.close(); cargar(); }
+      catch (err) { mensaje(dl.querySelector('#m'), err.message, 'error'); }
+    });
+  });
+}
+if (!ctx.tiene('usuarios.gestionar')) C.innerHTML = '<div class="msj error">Solo administración gestiona usuarios.</div>'; else cargar();
+</script>
+</body>
+</html>

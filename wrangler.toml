@@ -1,0 +1,23 @@
+name = "sancocholab-demo"
+pages_build_output_dir = "public"
+compatibility_date = "2026-11-01"
+
+# Base de datos (D1) — ya creada en la cuenta de Cloudflare
+[[d1_databases]]
+binding = "DB"
+database_name = "sancocholab-demo"
+database_id = "14b6caab-8c1c-42c6-881e-7fb45258bd78"
+migrations_dir = "migrations"
+
+# Archivos (R2) — OPCIONAL. Cuando R2 esté activo en la cuenta:
+# 1) crear el bucket "sancocholab-demo-archivos"
+# 2) quitar el "#" de las tres líneas siguientes y volver a publicar.
+# Mientras tanto, las fotos y facturas comprimidas se guardan en D1.
+# [[r2_buckets]]
+# binding = "ARCHIVOS"
+# bucket_name = "sancocholab-demo-archivos"
+
+[vars]
+GEMINI_MODEL = "gemini-2.5-flash-lite"
+# La clave GEMINI_API_KEY NO va aquí: se agrega como "secreto" en el panel de Cloudflare
+# (Workers & Pages → sancocholab-demo → Configuración → Variables y secretos).

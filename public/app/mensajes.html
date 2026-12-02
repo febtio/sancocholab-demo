@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mensajes — Área de miembros SancochoLab</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+<div class="panel"><main class="contenido" id="contenido"><p>Cargando…</p></main></div>
+<script type="module">
+import { api, esc, pesos, fecha, numero, mensaje, comprimirImagen, $, $$ } from '/js/comun.js';
+import { iniciarPanel, estado, dialogo, ESTADOS_OLLA, ESTADOS_PROYECTO } from '/js/panel.js';
+import { pintarMedios } from '/js/medios.js';
+const ctx = await iniciarPanel();
+const C = $('#contenido');
+const qs = new URLSearchParams(location.search);
+const TIPOS = { voluntariado: 'Voluntariado', donacion: 'Donación', alianza: 'Alianza', inscripcion: 'Inscripción', otro: 'Otro' };
+async function cargar() {
+  const d = await api('/mensajes');
+  C.innerHTML = `<h1>Mensajes del sitio</h1>${d.mensajes.map((m) => `
+    <article class="tarjeta" style="display:grid;gap:8px;${m.atendido ? 'opacity:.6' : ''}">
+      <div class="fila-acc" style="justify-content:space-between"><b>${esc(m.nombre)}</b><span class="estado ${m.atendido ? 'aprobado' : 'pendiente'}">${m.atendido ? 'Atendido' : 'Sin atender'}</span></div>
+      <span class="nota">${esc(TIPOS[m.tipo] || m.tipo)} · ${fecha(m.creado_en)} · <a href="mailto:${esc(m.correo)}">${esc(m.correo)}</a>${m.telefono ? ' · ' + esc(m.telefono) : ''}</span>
+      <p style="margin:0;white-space:pre-line">${esc(m.mensaje)}</p>
+      <div><button class="btn sec peq" data-id="${m.id}" data-a="${m.atendido ? 0 : 1}">${m.atendido ? 'Marcar sin atender' : 'Marcar atendido'}</button></div>
+    </article>`).join('') || '<div class="vacio">No hay mensajes.</div>'}`;
+  $$('[data-a]').forEach((b) => b.addEventListener('click', async () => { await api('/mensajes/' + b.dataset.id, { metodo: 'PUT', datos: { atendido: b.dataset.a === '1' } }); cargar(); }));
+}
+if (!ctx.tiene('mensajes.ver')) C.innerHTML = '<div class="msj error">Tu rol no tiene acceso a esta sección.</div>'; else cargar();
+</script>
+</body>
+</html>
