@@ -55,7 +55,7 @@ async function cargar() {
 
     <section class="tarjeta"><div class="fila-acc" style="justify-content:space-between"><h2 style="font-size:26px">Presupuesto</h2>
       ${editPres ? '<button class="btn sec peq" id="addItem">+ Agregar ítem</button>' : ''}</div>
-      <div class="tabla-caja"><table id="tPres"><thead><tr><th>Concepto</th><th>Categoría</th><th class="num">Cantidad</th><th class="num">Valor unitario</th><th class="num">Subtotal</th>${editPres ? '<th></th>' : ''}</tr></thead><tbody></tbody>
+      <div class="tabla-caja"><table id="tPres" ${editPres ? '' : 'class="compacta"'}><thead><tr><th>Concepto</th><th>Categoría</th><th class="num">Cantidad</th><th class="num">Valor unitario</th><th class="num">Subtotal</th>${editPres ? '<th></th>' : ''}</tr></thead><tbody></tbody>
       <tfoot><tr><th colspan="4">Total</th><th class="num" id="totPres">${pesos(t.presupuesto)}</th>${editPres ? '<th></th>' : ''}</tr></tfoot></table></div>
       ${editPres ? '<div class="fila-acc" style="margin-top:12px"><button class="btn" id="guardarPres">Guardar presupuesto</button><span class="nota">Guarda antes de enviarlo a aprobación.</span></div>' : ''}
     </section>

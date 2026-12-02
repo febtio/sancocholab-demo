@@ -234,3 +234,43 @@ dialog h2 { color: var(--vino); font-size: 30px; }
   .bloque b { font-size: 28px; }
   .pie .marca { font-size: 15vw; }
 }
+
+/* ---------- Área de miembros en celular: tablas como tarjetas y formularios cómodos ---------- */
+@media (max-width: 700px) {
+  .contenido .tarjeta.tabla-caja, .contenido .tarjeta:has(> .tabla-caja), .contenido section.tarjeta { padding: 14px; }
+  .contenido table, .contenido tbody, .contenido tr, .contenido td, .contenido tfoot { display: block; width: 100%; }
+  .contenido thead { display: none; }
+  .contenido tbody tr { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; }
+  .contenido tbody td { border: 0; padding: 7px 0 7px 40%; position: relative; text-align: left; min-height: 30px; overflow-wrap: anywhere; }
+  .contenido tbody td::before { content: attr(data-et); position: absolute; left: 0; top: 9px; width: 36%; font: 500 11px/1.3 var(--titular); text-transform: uppercase; letter-spacing: .4px; color: var(--gris); }
+  .contenido tbody td[data-et=""] { padding-left: 0; }
+  .contenido tbody td[data-et=""]::before { display: none; }
+  .contenido tbody td:first-child { padding: 0 0 10px; margin-bottom: 6px; border-bottom: 1px solid var(--borde); font-size: 16px; }
+  .contenido tbody td:first-child::before { display: none; }
+  /* Presupuesto (solo lectura): una línea por ítem */
+  .contenido table.compacta tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .contenido table.compacta tbody td { padding: 0; min-height: 0; }
+  .contenido table.compacta tbody td::before { display: none; }
+  .contenido table.compacta tbody td:first-child { border: 0; margin: 0; padding: 0; font-size: 15px; }
+  .contenido table.compacta tbody td:nth-child(2), .contenido table.compacta tbody td:nth-child(3), .contenido table.compacta tbody td:nth-child(4) { display: none; }
+  .contenido table.compacta tbody td:nth-child(5) { font-weight: 600; text-align: right; }
+  .contenido td.num { white-space: normal; text-align: left; }
+  .contenido td input, .contenido td select { width: 100% !important; max-width: 100%; }
+  .contenido tfoot tr { display: flex; justify-content: space-between; padding: 8px 4px; font-weight: 600; }
+  .contenido tfoot th { border: 0; padding: 0; }
+  .contenido tfoot th:empty { display: none; }
+  .contenido .fila-acc { gap: 8px; }
+  .contenido section.tarjeta > .fila-acc { margin-bottom: 10px; }
+  .contenido .fila-acc > .btn { flex: 1 1 auto; }
+  .contenido > .fila-acc:first-of-type { align-items: flex-start; }
+  .pasos { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
+  .pasos li { white-space: nowrap; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpi { padding: 12px; } .kpi small { font-size: 12px; }
+  .pendientes { grid-template-columns: 1fr; }
+  .galeria { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form .dos { grid-template-columns: 1fr; }
+  dialog .cuerpo { padding: 20px; }
+  dialog h2 { font-size: 24px; }
+  .miniatura { width: 52px; height: 52px; }
+}

@@ -1,5 +1,5 @@
 // Estructura común del área de miembros: exige sesión y arma el menú según el rol.
-import { api, esc, $ } from '/js/comun.js';
+import { api, esc, $, $$ } from '/js/comun.js';
 
 const MENU = [
   ['/app/', 'Inicio', null],
@@ -54,6 +54,14 @@ export async function iniciarPanel() {
     await api('/auth/salir', { metodo: 'POST' });
     location.href = '/entrar.html';
   });
+  // En celular las tablas se muestran como tarjetas: cada celda lleva el nombre de su columna
+  const etiquetar = () => $$('.contenido table').forEach((t) => {
+    const cab = [...t.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+    t.querySelectorAll('tbody tr').forEach((tr) => [...tr.children].forEach((td, i) => {
+      if (!td.hasAttribute('data-et')) td.setAttribute('data-et', cab[i] || '');
+    }));
+  });
+  new MutationObserver(etiquetar).observe($('.contenido'), { childList: true, subtree: true });
   return { usuario: yo.usuario, rol: yo.rol, tiene };
 }
 
