@@ -52,6 +52,9 @@ const EN = {
   'Elige': 'Choose', 'el programa que te mueve': 'the program that moves you', 'Inscríbete': 'Sign up', 'en un formulario de un minuto': 'with a one-minute form',
   'Te contactamos': 'We get in touch', 'la coordinación te escribe': 'our coordination team writes to you',
   'Cómo funciona': 'How it works', 'un programa': 'a program', 'en un minuto': 'in one minute', 'La coordinación': 'Our team', 'te escribe': 'writes to you',
+  'Agenda': 'Agenda', 'en comunidad': 'in our community', 'Próximas ollas, talleres y encuentros, y todo lo que hemos vivido juntos.': 'Upcoming community kitchens, workshops and gatherings, and everything we have lived together.',
+  'Lo que viene': 'Coming up', 'Lo que ha pasado': 'What has happened', 'Eventos': 'Events', 'Noticias': 'News', 'Ollas': 'Kitchens', 'Filtrar': 'Filter',
+  'Agenda de SancochoLab: próximas ollas comunitarias, talleres y encuentros, y lo que hemos vivido en comunidad.': 'SancochoLab agenda: upcoming community kitchens, workshops and gatherings, and what we have lived together.',
   'Quiero inscribirme': 'I want to sign up', 'Tengo una pregunta': 'I have a question',
   // Proyectos
   'Proyectos de la comunidad': 'Community projects', 'Proyectos creados por jóvenes y miembros de SancochoLab. Busca por tema, nombre o territorio.': 'Projects created by young people and members of SancochoLab. Search by topic, name or area.',

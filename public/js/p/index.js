@@ -3,6 +3,17 @@
   montarSitio();
   try {
     const d = await api('/publico/inicio');
+    if (d.proximo) {
+      const px = $('#proximo'), p = d.proximo;
+      const pintarProx = () => {
+        const en = document.documentElement.lang === 'en';
+        const fch = new Intl.DateTimeFormat(en ? 'en-US' : 'es-CO', { timeZone: 'America/Bogota', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(p.fecha_inicio + ':00-05:00'));
+        px.innerHTML = `<span class="px-ico">${icono('calendario')}</span><span class="px-txt"><small>${en ? 'Next event' : 'Próximo evento'}</small><b>${esc((en && p.titulo_en) || p.titulo)}</b></span><span class="px-fecha">${esc(fch)}</span><span class="px-ir">${en ? 'See agenda' : 'Ver agenda'} →</span>`;
+      };
+      px.href = '/agenda.html#e' + p.id; px.setAttribute('data-sin-traducir', '');
+      pintarProx(); px.classList.remove('oculto');
+      new MutationObserver(pintarProx).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    }
     const c = d.cifras;
     $('#cifras').innerHTML = [
       ['olla', c.platos_servidos, `platos servidos en ${numero(c.ollas_realizadas)} ollas comunitarias`],

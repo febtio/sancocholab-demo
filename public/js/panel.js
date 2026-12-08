@@ -7,6 +7,7 @@ const MENU = [
   ['/app/proyectos.html', 'Proyectos', ['proyectos.propios'], 'brote'],
   ['/app/fotos.html', 'Fotos por aprobar', ['medios.revisar'], 'foto'],
   ['/app/reportes.html', 'Reportes de gastos', ['reportes.ver'], 'grafica'],
+  ['/app/agenda.html', 'Agenda', ['agenda.gestionar'], 'calendario'],
   ['/app/mensajes.html', 'Mensajes', ['mensajes.ver'], 'mensaje'],
   ['/app/usuarios.html', 'Usuarios y roles', ['usuarios.gestionar'], 'personas'],
   ['/app/cuenta.html', 'Mi cuenta', null, 'usuario'],

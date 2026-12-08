@@ -40,6 +40,7 @@ Todas usan la misma contraseña de prueba: **`OllaDemo2026`**
 4. **Coordinación:** en el inicio aparece "presupuestos por aprobar" → aprueba.
 5. **Tesorería:** abre "Olla de fin de año" → mira las facturas → aprueba una, rechaza otra con un comentario → luego aprueba ambas → **cierra la olla**. Muestra **Reportes** y descarga el **CSV para el contador**.
 6. **Miembro:** crea un proyecto → escribe notas sueltas → "Proponer texto" → envía a revisión. Con coordinación, publícalo y míralo en el sitio público.
+7. **Agenda:** abre **Agenda** en el sitio: "Lo que viene" (con *Me apunto*, *Calendario* y *Compartir* por WhatsApp) y "Lo que ha pasado" (eventos y noticias de la página original + las ollas realizadas, que aparecen solas). Con coordinación, entra a **Agenda** en el área de miembros y crea un evento: aparece en el sitio y en la franja "Próximo evento" del inicio.
 
 ## 4. Activar lo opcional
 

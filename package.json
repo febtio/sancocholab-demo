@@ -10,6 +10,8 @@
     "db:migrar": "npx wrangler@4 d1 migrations apply sancocholab-demo --remote",
     "db:semilla": "npx wrangler@4 d1 execute sancocholab-demo --remote --file seed/demo.sql",
     "semilla:generar": "python3 scripts/generar_semilla.py",
-    "probar": "node scripts/probar.mjs"
+    "probar": "node scripts/probar.mjs",
+    "db:agenda:local": "npx wrangler@4 d1 execute sancocholab-demo --local --file migrations/0002_agenda.sql && npx wrangler@4 d1 execute sancocholab-demo --local --file seed/agenda.sql",
+    "db:agenda": "npx wrangler@4 d1 execute sancocholab-demo --remote --file migrations/0002_agenda.sql && npx wrangler@4 d1 execute sancocholab-demo --remote --file seed/agenda.sql"
   }
 }

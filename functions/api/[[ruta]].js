@@ -7,8 +7,9 @@ import { rutasPublico } from '../../lib/rutas/publico.js';
 import { rutasOllas } from '../../lib/rutas/ollas.js';
 import { rutasProyectos } from '../../lib/rutas/proyectos.js';
 import { rutasAdmin } from '../../lib/rutas/admin.js';
+import { rutasAgenda } from '../../lib/rutas/agenda.js';
 
-const despachar = crearRouter([...rutasAuth, ...rutasPublico, ...rutasOllas, ...rutasProyectos, ...rutasAdmin]);
+const despachar = crearRouter([...rutasAuth, ...rutasPublico, ...rutasOllas, ...rutasProyectos, ...rutasAdmin, ...rutasAgenda]);
 
 export async function onRequest({ request, env }) {
   if (!env.DB) return json({ error: 'La base de datos no está conectada (falta el binding DB).' }, 500);

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda — SancochoLab</title>
+<meta name="description" content="Agenda de SancochoLab: próximas ollas comunitarias, talleres y encuentros, y lo que hemos vivido en comunidad.">
+<meta property="og:title" content="Agenda — SancochoLab">
+<meta property="og:description" content="Agenda de SancochoLab: próximas ollas comunitarias, talleres y encuentros, y lo que hemos vivido en comunidad.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#A70D3C">
+<link rel="apple-touch-icon" href="/iconos/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="SancochoLab">
+<link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+<main>
+<section class="cont cabecera-pag">
+  <div class="antetitulo">Agenda</div>
+  <h1 class="titulo-grande">Lo que se cocina<br>en comunidad</h1>
+  <p>Próximas ollas, talleres y encuentros, y todo lo que hemos vivido juntos.</p>
+</section>
+<section class="cont agenda-sec" aria-labelledby="t-viene">
+  <h2 class="agenda-tit" id="t-viene">Lo que viene</h2>
+  <div class="eventos" id="viene" aria-live="polite"></div>
+</section>
+<section class="cont agenda-sec" aria-labelledby="t-paso" style="padding-bottom:64px">
+  <div class="agenda-cab"><h2 class="agenda-tit" id="t-paso">Lo que ha pasado</h2>
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar">
+      <button type="button" data-f="todo" aria-pressed="true">Todo</button>
+      <button type="button" data-f="evento" aria-pressed="false">Eventos</button>
+      <button type="button" data-f="noticia" aria-pressed="false">Noticias</button>
+      <button type="button" data-f="olla" aria-pressed="false">Ollas</button>
+    </div></div>
+  <ol class="linea" id="paso"></ol>
+</section>
+</main>
+<script type="module" src="/js/p/agenda.js"></script>
+</body>
+</html>

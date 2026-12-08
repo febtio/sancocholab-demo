@@ -661,3 +661,77 @@ body.sin-scroll .asistente-btn, body.sin-scroll .asistente { display: none; }
   .cf-pasos li + li { padding-top: 20px; }
   .cf-pasos li + li::before { top: 0; left: 0; line-height: 20px; font-size: 14px; }
 }
+
+/* ================= Agenda ================= */
+.agenda-sec { padding-top: 8px; padding-bottom: 28px; }
+.agenda-tit { font: 500 22px var(--titular); text-transform: uppercase; color: var(--vino); letter-spacing: .5px; margin: 0 0 14px; }
+.agenda-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.agenda-cab .agenda-tit { margin: 0; }
+.eventos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.evento { display: flex; gap: 18px; background: #fff; border-radius: 18px; padding: 20px; box-shadow: 0 2px 12px rgba(0,0,0,.05); }
+.ev-fecha { flex: none; width: 64px; height: 70px; border-radius: 14px; background: var(--vino); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.ev-fecha b { font: 700 28px var(--titular); }
+.ev-fecha span { font: 500 13px var(--titular); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+.ev-txt { min-width: 0; flex: 1; }
+.evento h3, .hito h3 { font: 500 19px/1.15 var(--titular); text-transform: uppercase; color: var(--texto); margin: 0 0 8px; }
+.ev-meta { display: flex; align-items: flex-start; gap: 6px; font-size: 13.5px; color: var(--gris); margin: 0 0 4px; }
+.ev-meta .ico { width: 15px; height: 15px; flex: none; margin-top: 2px; color: var(--rojo); }
+.ev-meta span::first-letter { text-transform: uppercase; }
+.ev-res { font-size: 14px; margin: 8px 0 0; color: var(--texto); }
+.ev-acc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.ev-acc .btn .ico { width: 15px; height: 15px; }
+.filtros { display: flex; flex-wrap: wrap; gap: 6px; }
+.filtros button { border: 1px solid var(--borde); background: #fff; color: var(--gris); border-radius: 50px; padding: 6px 14px; font: 500 13px var(--titular); text-transform: uppercase; letter-spacing: .6px; cursor: pointer; }
+.filtros button[aria-pressed="true"] { background: var(--vino); border-color: var(--vino); color: #fff; }
+.linea { list-style: none; margin: 0; padding: 0; position: relative; }
+.linea::before { content: ''; position: absolute; left: 76px; top: 8px; bottom: 8px; width: 2px; background: #eedbe0; }
+.hito { display: grid; grid-template-columns: 64px 1fr; gap: 28px; padding: 8px 0; position: relative; }
+.hito::before { content: ''; position: absolute; left: 71px; top: 22px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid var(--rojo); }
+.hito.h-noticia::before { border-color: var(--vino); }
+.hito.h-olla::before { border-color: #2e9e5b; }
+.hito-fecha { text-align: right; font: 500 15px var(--titular); text-transform: uppercase; color: var(--texto); padding-top: 14px; line-height: 1.1; }
+.hito-fecha small { display: block; font-size: 12px; color: var(--gris); }
+.hito-caja { background: #fff; border-radius: 16px; padding: 14px 18px; box-shadow: 0 2px 10px rgba(0,0,0,.04); display: flex; gap: 14px; align-items: flex-start; }
+.hito-caja img { width: 96px; height: 72px; object-fit: cover; border-radius: 10px; flex: none; }
+.hito h3 { font-size: 17px; margin-bottom: 4px; }
+.etq { display: inline-block; font: 500 11px var(--titular); text-transform: uppercase; letter-spacing: 1px; color: var(--rojo); margin-bottom: 4px; }
+.h-noticia .etq { color: var(--vino); } .h-olla .etq { color: #237a46; }
+/* Inicio: franja "Próximo evento" */
+.proximo { display: flex; align-items: center; gap: 14px; margin: 8px 0 4px; padding: 10px 18px 10px 10px; background: #fff; border-radius: 50px; box-shadow: 0 2px 12px rgba(0,0,0,.05); text-decoration: none; color: var(--texto); width: fit-content; max-width: 100%; }
+.proximo:hover { box-shadow: 0 4px 18px rgba(167,13,60,.14); }
+.px-ico { width: 38px; height: 38px; border-radius: 50%; background: var(--vino); color: #fff; display: grid; place-items: center; flex: none; }
+.px-ico .ico { width: 18px; height: 18px; }
+.px-txt { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.px-txt small { font: 500 11px var(--titular); text-transform: uppercase; letter-spacing: 1px; color: var(--rojo); }
+.px-txt b { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.px-fecha { font-size: 13px; color: var(--gris); white-space: nowrap; }
+.px-ir { font: 500 13px var(--titular); text-transform: uppercase; color: var(--vino); white-space: nowrap; margin-left: 6px; }
+@media (max-width: 900px) {
+  .eventos { grid-template-columns: 1fr; gap: 12px; }
+  .evento { padding: 14px; gap: 12px; border-radius: 16px; }
+  .ev-fecha { width: 52px; height: 58px; border-radius: 12px; } .ev-fecha b { font-size: 22px; } .ev-fecha span { font-size: 11px; }
+  .evento h3 { font-size: 16px; }
+  .ev-meta { font-size: 12.5px; } .ev-res { font-size: 13.5px; }
+  .ev-acc { gap: 6px; } .ev-acc .btn.peq { padding: 6px 10px; font-size: 12px; min-height: 32px; }
+  .agenda-tit { font-size: 18px; }
+  .filtros button { padding: 5px 11px; font-size: 12px; }
+  .linea::before { left: 50px; }
+  .hito { grid-template-columns: 42px 1fr; gap: 20px; }
+  .hito::before { left: 45px; top: 18px; width: 10px; height: 10px; }
+  .hito-fecha { font-size: 12.5px; padding-top: 10px; } .hito-fecha small { font-size: 11px; }
+  .hito-caja { padding: 10px 12px; gap: 10px; border-radius: 14px; }
+  .hito-caja img { width: 64px; height: 52px; }
+  .hito h3 { font-size: 14.5px; }
+  .proximo { width: 100%; border-radius: 16px; flex-wrap: wrap; row-gap: 2px; padding: 10px 14px 10px 10px; }
+  .px-txt { flex: 1; } .px-fecha { order: 3; margin-left: 52px; } .px-ir { order: 4; margin-left: auto; font-size: 12px; }
+}
+@media (max-width: 900px) {
+  .ev-acc { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-left: -64px; }
+  .ev-acc .btn.peq { justify-content: center; padding: 6px 4px; }
+  .proximo { display: grid; grid-template-columns: 38px 1fr; column-gap: 12px; row-gap: 4px; align-items: center; }
+  .px-txt b { white-space: normal; font-size: 14.5px; }
+  .px-fecha, .px-ir { margin: 0; }
+  .px-fecha { grid-column: 2; order: 0; }
+  .px-ir { grid-column: 2; order: 0; justify-self: start; }
+  .px-ico { grid-row: span 2; }
+}
