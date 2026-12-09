@@ -280,7 +280,7 @@ $('#opciones').addEventListener('click', (e) => {
 const q = new URLSearchParams(location.search);
 elegir(q.get('tipo') || 'voluntariado');
 if (q.get('tipo')) abrir(); else $$('#opciones input').forEach((i) => (i.checked = false));
-if (q.get('evento')) $('#mensaje').value = (document.documentElement.lang === 'en' ? 'I want to join: ' : 'Quiero apuntarme a: ') + q.get('evento') + '\n';
+if (q.get('evento')) $('#mensaje').value = (document.documentElement.lang === 'en' ? 'I want to join: ' : 'Quiero apuntarme a: ') + q.get('evento') + '. ';
 if (q.get('programa')) {
   $('#sel-programa').value = q.get('programa');
   if (q.get('tipo') === 'otro') $('#mensaje').value = 'Tengo una pregunta sobre ' + q.get('programa') + ': ';
