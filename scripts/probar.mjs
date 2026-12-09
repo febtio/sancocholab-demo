@@ -126,7 +126,7 @@ ok(r.estado === 200, 'proyecto visible en el sitio público');
 ok((await miem.llamar(`/proyectos/${pid}`, { metodo: 'PUT', datos: { titulo: 'Proyecto prueba 2', tema: 'Huerta', resumen: 'Resumen' } })).cuerpo.estado === 'en_revision', 'si el autor edita algo publicado, vuelve a revisión');
 
 // --- Usuarios
-r = await admin.llamar('/usuarios', { metodo: 'POST', datos: { nombre: 'Nueva', correo: 'nueva@demo.sancocholab.org', rol: 'miembro', clave: 'ClaveSegura1' } });
+r = await admin.llamar('/usuarios', { metodo: 'POST', datos: { nombre: 'Nueva', correo: `nueva-${Date.now()}@demo.sancocholab.org`, rol: 'miembro', clave: 'ClaveSegura1' } });
 ok(r.estado === 201, 'admin crea usuario');
 ok((await admin.llamar(`/usuarios/1`, { metodo: 'PUT', datos: { rol: 'miembro' } })).estado === 400, 'admin no puede quitarse su propio rol');
 r = await admin.llamar('/reportes/gastos?formato=csv');

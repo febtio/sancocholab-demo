@@ -65,3 +65,7 @@ npm run probar              # 63 pruebas de la API (con el servidor local corrie
 - Las facturas y las fotos sin aprobar son privadas: solo las ven su autor, el responsable de la olla y los roles de revisión.
 - Las escrituras desde otro origen se rechazan (protección CSRF). Todo el texto de usuarios se escapa al mostrarlo.
 - Solo se aceptan JPG, PNG, WEBP, PDF y XML. Las claves de IA van como **secretos** de Cloudflare, nunca en el código.
+
+## Auditoría antes de publicar
+
+`python3 scripts/auditar.py` revisa todo el sitio: sintaxis del código, reglas de seguridad, cada página pública y del área de miembros (computador y celular) y las pruebas de la API. Con `git config core.hooksPath scripts/hooks` se ejecuta sola antes de cada `git push`: si algo falla, no se publica.

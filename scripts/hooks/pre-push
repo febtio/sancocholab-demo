@@ -1,0 +1,12 @@
+#!/bin/sh
+# Antes de cada publicación (git push): copia el sitio al entorno local de prueba y corre la auditoría completa.
+# Si algo falla, el push se cancela y no se publica nada.
+REPO="$(git rev-parse --show-toplevel)"
+PRUEBA="${SCL_PRUEBA:-/home/claude/sancocholab-demo}"
+tar -C "$REPO" -cf - public lib functions migrations seed | (cd "$PRUEBA" && tar -xf -)
+if ! curl -s -o /dev/null http://127.0.0.1:8788/; then
+  (cd "$PRUEBA" && WRANGLER_SEND_METRICS=false nohup npx wrangler pages dev --port 8788 --ip 127.0.0.1 > /tmp/dev.log 2>&1 &)
+  for i in $(seq 1 40); do sleep 1; curl -s -o /dev/null http://127.0.0.1:8788/ && break; done
+fi
+sleep 2
+python3 "$REPO/scripts/auditar.py" || { echo "Push cancelado: corrige los problemas de la auditoría."; exit 1; }
