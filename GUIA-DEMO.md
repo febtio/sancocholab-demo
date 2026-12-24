@@ -20,7 +20,7 @@ Cada vez que se suba un cambio a GitHub, Cloudflare publica la nueva versión so
 
 ## 2. Cuentas de demostración
 
-Todas usan la misma contraseña de prueba: **`OllaDemo2026`**
+Todas usan la misma contraseña de prueba. No se escribe aquí porque este repositorio es público: está en la guía privada del proyecto en Claude.
 
 | Rol | Correo | Para mostrar |
 |---|---|---|

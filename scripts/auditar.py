@@ -14,7 +14,12 @@ import asyncio, glob, os, re, subprocess, sys
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 B = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8788").rstrip("/")
-CLAVE = os.environ.get("CLAVE", "OllaDemo2026")
+def _clave():
+    f = os.path.join(RAIZ, ".clave-demo")  # no se sube a GitHub
+    return os.environ.get("CLAVE") or (open(f).read().strip() if os.path.exists(f) else sys.exit("Falta la contraseña de prueba: variable CLAVE o archivo .clave-demo"))
+CLAVE = _clave()
+_axe = os.environ.get("AXE", "/tmp/herr/node_modules/axe-core/axe.min.js")
+AXE = open(_axe).read() if os.path.exists(_axe) else None  # revisión de accesibilidad (npm i axe-core)
 fallas = []
 
 def falla(msg):
@@ -33,6 +38,8 @@ PUBLICAS = {
     "/apoyanos.html": [("#aliados", 1)],
     "/contacto.html": [(".opcion", 5), (".opcion .icono svg", 5), (".canales svg", 3)],
     "/entrar.html": [("form input[type=email]", 1)],
+    "/privacidad": [(".legal h2", 5)],
+    "/una-pagina-que-no-existe": [(".no-existe", 1)],
 }
 PANEL = ["/app/", "/app/ollas.html", "/app/olla.html?id=1", "/app/proyectos.html", "/app/proyecto.html?id=1",
          "/app/fotos.html", "/app/reportes.html", "/app/mensajes.html", "/app/usuarios.html", "/app/agenda.html", "/app/cuenta.html"]
@@ -69,6 +76,19 @@ async def navegador():
             pg.on("response", resp)
             await pg.goto(B + ruta)
             await pg.wait_for_timeout(1200)
+            alto = await pg.evaluate("document.documentElement.scrollHeight")
+            for y in range(0, min(alto, 9000), 700):
+                await pg.evaluate(f"scrollTo(0,{y})"); await pg.wait_for_timeout(60)
+            await pg.wait_for_timeout(500)
+            rotas = await pg.evaluate("[...document.images].filter(i => i.complete && !i.naturalWidth && !i.closest('.oculto')).map(i => i.getAttribute('src'))")
+            for i in rotas[:3]:
+                falla(f"{ruta}: imagen rota {i}")
+            if await pg.evaluate("[...document.querySelectorAll('[data-cifra]')].some(e => /-/.test(e.textContent))"):
+                falla(f"{ruta}: una cifra aparece en negativo")
+            if AXE:
+                await pg.evaluate(AXE)
+                for v in await pg.evaluate("axe.run({exclude: ['.pie .marca', 'iframe']}, {runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']}).then(r => r.violations.map(v => v.help + ' → ' + v.nodes[0].html.slice(0, 90)))"):
+                    falla(f"{ruta} ({'celular' if movil else 'computador'}): accesibilidad: {v}")
             etiqueta = f"{ruta} ({'celular' if movil else 'computador'})"
             for e in errores:
                 falla(f"{etiqueta}: {e}")
@@ -82,7 +102,7 @@ async def navegador():
 
         print("3. Páginas públicas (computador y celular)")
         for movil in (False, True):
-            ctx = await b.new_context(viewport={"width": 390, "height": 844} if movil else {"width": 1440, "height": 900}, is_mobile=movil)
+            ctx = await b.new_context(viewport={"width": 390, "height": 844} if movil else {"width": 1440, "height": 900}, is_mobile=movil, bypass_csp=bool(AXE))
             for ruta, esperado in PUBLICAS.items():
                 pg = await ctx.new_page()
                 await revisar(pg, ruta, esperado, movil)
@@ -101,9 +121,39 @@ async def navegador():
                     falla("contacto: la X no cierra la ventana")
         await ctx.close()
 
+        # Dirección inexistente: página 404 de verdad
+        ctx = await b.new_context(); pg = await ctx.new_page()
+        res = await pg.goto(B + "/una-pagina-que-no-existe")
+        if res.status != 404:
+            falla(f"una dirección inexistente responde {res.status} y debe ser 404")
+        # Formulario vacío: explica los errores; sin servidor: avisa
+        await pg.goto(B + "/contacto?tipo=otro"); await pg.wait_for_timeout(900)
+        await pg.click("#f button.btn")
+        if await pg.locator(".error-campo").count() < 4:
+            falla("contacto: el formulario vacío no explica qué falta")
+        await pg.route("**/api/publico/**", lambda x: x.abort())
+        for r in ("/programas", "/agenda", "/impacto", "/proyectos", "/"):
+            await pg.goto(B + r); await pg.wait_for_timeout(700)
+            if not await pg.locator(".aviso-falla[role=alert]").count():
+                falla(f"{r}: sin conexión la página queda vacía y no avisa")
+        await ctx.close()
+        # Inglés: que no queden textos en español
+        ctx = await b.new_context(); pg = await ctx.new_page()
+        TXT = "() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), s = new Set(); let n; while ((n = w.nextNode())) { const p = n.parentElement, t = n.nodeValue.replace(/\\s+/g, ' ').trim(); if (t && !p.closest('script,style,noscript,[data-sin-traducir],.cinta') && /[a-zñáéíóú]{3}/i.test(t)) s.add(t); } return [...s]; }"
+        IGUAL = {"SancochoLab", "SCL", "Agenda", "Error 404", "Total"}
+        for r in PUBLICAS:
+            if "/proyecto" in r: continue
+            q = "&" if "?" in r else "?"
+            await pg.goto(B + r + q + "lang=es"); await pg.wait_for_timeout(700); es = set(await pg.evaluate(TXT))
+            await pg.goto(B + r + q + "lang=en"); await pg.wait_for_timeout(700); en = set(await pg.evaluate(TXT))
+            for t in sorted(es & en):
+                if t not in IGUAL and "[DEMO]" not in t and not re.match(r"^\[?(Instagram|Parque|Salón)", t):
+                    falla(f"{r} en inglés: queda en español «{t[:70]}»")
+        await ctx.close()
+
         print("4. Área de miembros")
         for movil in (False, True):
-            ctx = await b.new_context(viewport={"width": 390, "height": 844} if movil else {"width": 1440, "height": 900}, is_mobile=movil)
+            ctx = await b.new_context(viewport={"width": 390, "height": 844} if movil else {"width": 1440, "height": 900}, is_mobile=movil, bypass_csp=bool(AXE))
             pg = await ctx.new_page()
             await pg.goto(B + "/entrar.html")
             await pg.fill("input[type=email]", "admin@demo.sancocholab.org"); await pg.fill("input[type=password]", CLAVE)

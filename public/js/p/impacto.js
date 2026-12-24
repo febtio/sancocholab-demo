@@ -1,7 +1,8 @@
 // Script de la página /impacto.html (generado por scripts/extraer_scripts.py)
-import { api, esc, numero, pesos, fecha, montarSitio, tarjetaProyecto, mensaje, icono, $, $$ } from '/js/comun.js';
+import { api, esc, numero, pesos, fecha, montarSitio, tarjetaProyecto, mensaje, revisarFormulario, icono, $, $$ } from '/js/comun.js';
 montarSitio();
 const d = await api('/publico/impacto');
+$$('.cargando').forEach((e) => e.classList.remove('cargando'));
 const c = d.cifras;
 $('#kpis').innerHTML = [
   ['Ollas realizadas', numero(c.ollas_realizadas)], ['Platos servidos', numero(c.platos_servidos)], ['Manos voluntarias', numero(c.manos_voluntarias)],

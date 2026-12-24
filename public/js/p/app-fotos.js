@@ -1,6 +1,6 @@
 // Script de la página /app/fotos.html (generado por scripts/extraer_scripts.py)
 import { api, esc, pesos, fecha, numero, mensaje, comprimirImagen, $, $$ } from '/js/comun.js';
-import { iniciarPanel, estado, dialogo, ESTADOS_OLLA, ESTADOS_PROYECTO } from '/js/panel.js';
+import { iniciarPanel, estado, dialogo, confirmar, ESTADOS_OLLA, ESTADOS_PROYECTO } from '/js/panel.js';
 import { pintarMedios } from '/js/medios.js';
 const ctx = await iniciarPanel();
 const C = $('#contenido');

@@ -1,7 +1,8 @@
 // Script de la página /agenda.html (generado por scripts/extraer_scripts.py)
-import { api, esc, numero, pesos, fecha, montarSitio, tarjetaProyecto, mensaje, icono, $, $$ } from '/js/comun.js';
+import { api, esc, numero, pesos, fecha, montarSitio, tarjetaProyecto, mensaje, revisarFormulario, icono, $, $$ } from '/js/comun.js';
 montarSitio();
 const d = await api('/publico/agenda');
+$$('.cargando').forEach((e) => e.classList.remove('cargando'));
 let filtro = 'todo';
 const en = () => document.documentElement.lang === 'en';
 const loc = () => (en() ? 'en-US' : 'es-CO');
@@ -20,7 +21,7 @@ function cuando(p) {
 }
 function viene() {
   $('#viene').innerHTML = d.proximos.map((p) => {
-    const wa = encodeURIComponent(`${tit(p)} — ${cuando(p)}${p.lugar ? ' · ' + p.lugar : ''}\n${location.origin}/agenda.html#e${p.id}`);
+    const wa = encodeURIComponent(`${tit(p)} — ${cuando(p)}${p.lugar ? ' · ' + p.lugar : ''}\n${location.origin}/agenda#e${p.id}`);
     return `<article class="evento" id="e${p.id}" data-sin-traducir>
       <div class="ev-fecha"><b>${fmt(p.fecha_inicio, { day: 'numeric' })}</b><span>${fmt(p.fecha_inicio, { month: 'short' }).replace('.', '')}</span></div>
       <div class="ev-txt">
@@ -29,7 +30,7 @@ function viene() {
         ${p.lugar ? `<p class="ev-meta">${icono('ubicacion')}<span>${esc(p.lugar)}</span></p>` : ''}
         ${res(p) ? `<p class="ev-res">${esc(res(p))}</p>` : ''}
         <div class="ev-acc">
-          <a class="btn peq" href="/contacto.html?tipo=voluntariado&evento=${encodeURIComponent(tit(p))}">${T('Me apunto', 'Count me in')}</a>
+          <a class="btn peq" href="/contacto?tipo=voluntariado&evento=${encodeURIComponent(tit(p))}">${T('Me apunto', 'Count me in')}</a>
           <a class="btn sec peq" href="/api/publico/agenda/${p.id}/calendario" download>${icono('calendario')} ${T('Calendario', 'Calendar')}</a>
           <a class="btn sec peq" href="https://wa.me/?text=${wa}" target="_blank" rel="noopener">${T('Compartir', 'Share')}</a>
         </div>

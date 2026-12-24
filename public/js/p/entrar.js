@@ -1,4 +1,4 @@
-// Script de la página /entrar.html (generado por scripts/extraer_scripts.py)
+// Script de la página /entrar (generado por scripts/extraer_scripts.py)
   import { api, mensaje, esc, $, $$, prepararApp } from '/js/comun.js';
   prepararApp();
   import { iniciarIdioma, selectorIdioma, conectarSelector } from '/js/i18n.js';
@@ -18,9 +18,15 @@
   const destino = () => { const v = qs.get('volver'); return v && v.startsWith('/app/') ? v : '/app/'; };
   try { if ((await api('/auth/yo')).usuario) location.replace(destino()); } catch {}
   if (qs.get('expiro')) mensaje($('#msj'), 'Tu sesión se cerró por inactividad. Entra de nuevo.', 'info');
+  $('#ver').addEventListener('click', () => {
+    const ver = $('#clave').type === 'password';
+    $('#clave').type = ver ? 'text' : 'password';
+    $('#ver').textContent = ver ? 'Ocultar' : 'Mostrar';
+    $('#ver').setAttribute('aria-pressed', ver);
+  });
   $('#f').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const b = e.target.querySelector('button');
+    const b = e.target.querySelector('button.btn');
     b.disabled = true;
     try {
       await api('/auth/entrar', { metodo: 'POST', datos: Object.fromEntries(new FormData(e.target)) });

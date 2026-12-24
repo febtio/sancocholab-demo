@@ -1,6 +1,6 @@
 // Script de la página /app/ollas.html (generado por scripts/extraer_scripts.py)
 import { api, esc, pesos, fecha, numero, mensaje, comprimirImagen, $, $$ } from '/js/comun.js';
-import { iniciarPanel, estado, dialogo, ESTADOS_OLLA, ESTADOS_PROYECTO } from '/js/panel.js';
+import { iniciarPanel, estado, dialogo, confirmar, ESTADOS_OLLA, ESTADOS_PROYECTO } from '/js/panel.js';
 import { pintarMedios } from '/js/medios.js';
 const ctx = await iniciarPanel();
 const C = $('#contenido');
@@ -17,7 +17,7 @@ async function cargar() {
     ${d.ollas.length ? `<div class="tarjeta tabla-caja"><table>
       <thead><tr><th>Olla</th><th>Fecha</th><th>Responsable</th><th>Estado</th><th class="num">Presupuesto</th><th class="num">Gastado (aprobado)</th><th class="num">Facturas por revisar</th></tr></thead>
       <tbody>${d.ollas.map((o) => `<tr>
-        <td><a href="/app/olla.html?id=${o.id}"><b>${esc(o.nombre)}</b></a><br><span class="nota">${esc(o.lugar)}</span></td>
+        <td><a href="/app/olla?id=${o.id}"><b>${esc(o.nombre)}</b></a><br><span class="nota">${esc(o.lugar)}</span></td>
         <td>${fecha(o.fecha)}</td><td>${esc(o.responsable_nombre)}</td><td>${estado(o.estado, d.estados)}</td>
         <td class="num">${pesos(o.presupuesto)}</td><td class="num">${pesos(o.gastado_aprobado)}</td><td class="num">${o.facturas_pendientes || '—'}</td></tr>`).join('')}
       </tbody></table></div>` : '<div class="vacio">No hay ollas con este filtro.</div>'}`;
@@ -46,7 +46,7 @@ async function nuevaOlla() {
     e.preventDefault();
     try {
       const r = await api('/ollas', { metodo: 'POST', datos: Object.fromEntries(new FormData(e.target)) });
-      location.href = '/app/olla.html?id=' + r.id;
+      location.href = '/app/olla?id=' + r.id;
     } catch (err) { mensaje(d.querySelector('#m'), err.message, 'error'); }
   });
 }

@@ -1,5 +1,5 @@
 // Script de la página /proyecto.html (generado por scripts/extraer_scripts.py)
-import { api, esc, numero, pesos, fecha, montarSitio, tarjetaProyecto, mensaje, icono, $, $$ } from '/js/comun.js';
+import { api, esc, numero, pesos, fecha, montarSitio, tarjetaProyecto, mensaje, revisarFormulario, icono, $, $$ } from '/js/comun.js';
 montarSitio();
 const id = new URLSearchParams(location.search).get('id');
 try {
@@ -8,7 +8,7 @@ try {
   const fotos = medios.filter((m) => m.tipo === 'foto');
   const videos = medios.filter((m) => m.tipo === 'video');
   $('#caja').innerHTML = `
-    <a href="/proyectos.html">← Todos los proyectos</a>
+    <a href="/proyectos">← Todos los proyectos</a>
     <div class="antetitulo" style="margin-top:24px">${esc(p.tema)} ${p.anio ? '· ' + esc(p.anio) : ''}</div>
     <h1 class="titulo-grande">${esc(p.titulo)}</h1>
     ${p.resumen ? `<p>${esc(p.resumen)}</p>` : ''}
@@ -25,5 +25,5 @@ try {
     ${fotos.length ? `<h2 style="margin:40px 0 14px;font-size:26px;color:var(--vino)">Fotos</h2><div class="galeria">${fotos.map((f) => `<img src="${esc(f.url)}" alt="${esc(f.descripcion || 'Foto del proyecto')}" loading="lazy">`).join('')}</div>` : ''}
     ${videos.length ? `<h2 style="margin:40px 0 14px;font-size:26px;color:var(--vino)">Videos</h2><div class="galeria" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr))">${videos.map((v) => `<iframe class="video" src="${esc(v.url_video)}" title="${esc(v.descripcion || 'Video del proyecto')}" allowfullscreen loading="lazy"></iframe>`).join('')}</div>` : ''}`;
 } catch (e) {
-  $('#caja').innerHTML = '<h1 class="titulo-grande">Proyecto no encontrado</h1><p><a href="/proyectos.html">Ver todos los proyectos</a></p>';
+  $('#caja').innerHTML = '<h1 class="titulo-grande">Proyecto no encontrado</h1><p><a href="/proyectos">Ver todos los proyectos</a></p>';
 }

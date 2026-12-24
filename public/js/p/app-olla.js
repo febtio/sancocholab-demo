@@ -1,6 +1,6 @@
 // Script de la página /app/olla.html (generado por scripts/extraer_scripts.py)
 import { api, esc, pesos, fecha, numero, mensaje, comprimirImagen, $, $$ } from '/js/comun.js';
-import { iniciarPanel, estado, dialogo, ESTADOS_OLLA, ESTADOS_PROYECTO } from '/js/panel.js';
+import { iniciarPanel, estado, dialogo, confirmar, ESTADOS_OLLA, ESTADOS_PROYECTO } from '/js/panel.js';
 import { pintarMedios } from '/js/medios.js';
 const ctx = await iniciarPanel();
 const C = $('#contenido');
@@ -13,7 +13,7 @@ const NOM_FACT = { pendiente: 'Por revisar', aprobada: 'Aprobada', rechazada: 'R
 async function cargar() {
   let d;
   try { d = await api('/ollas/' + encodeURIComponent(id)); }
-  catch (e) { C.innerHTML = `<h1>Olla</h1><div class="msj error">${esc(e.message)}</div><a href="/app/ollas.html">← Volver</a>`; return; }
+  catch (e) { C.innerHTML = `<h1>Olla</h1><div class="msj error">${esc(e.message)}</div><a href="/app/ollas">← Volver</a>`; return; }
   const o = d.olla, t = d.totales, A = new Set(d.acciones);
   document.title = o.nombre + ' — SancochoLab';
   const idx = PASOS.indexOf(o.estado);
@@ -22,7 +22,7 @@ async function cargar() {
   const editPres = A.has('editar_presupuesto');
 
   C.innerHTML = `
-    <a href="/app/ollas.html">← Ollas</a>
+    <a href="/app/ollas">← Ollas</a>
     <div class="fila-acc" style="justify-content:space-between"><h1>${esc(o.nombre)}</h1>${estado(o.estado, ESTADOS_OLLA)}</div>
     <p class="nota" style="margin:0">${fecha(o.fecha)} · ${esc(o.lugar)}${o.territorio ? ' · ' + esc(o.territorio) : ''} · Responsable: <b>${esc(o.responsable_nombre)}</b></p>
     ${o.estado === 'cancelada' ? '' : `<ol class="pasos">${PASOS.map((p, i) => `<li class="${i < idx ? 'hecho' : i === idx ? 'actual' : ''}">${ESTADOS_OLLA[p]}</li>`).join('')}</ol>`}
@@ -40,14 +40,14 @@ async function cargar() {
 
     <section class="tarjeta"><div class="fila-acc" style="justify-content:space-between"><h2 style="font-size:26px">Presupuesto</h2>
       ${editPres ? '<button class="btn sec peq" id="addItem">+ Agregar ítem</button>' : ''}</div>
-      <div class="tabla-caja"><table id="tPres" ${editPres ? '' : 'class="compacta"'}><thead><tr><th>Concepto</th><th>Categoría</th><th class="num">Cantidad</th><th class="num">Valor unitario</th><th class="num">Subtotal</th>${editPres ? '<th></th>' : ''}</tr></thead><tbody></tbody>
-      <tfoot><tr><th colspan="4">Total</th><th class="num" id="totPres">${pesos(t.presupuesto)}</th>${editPres ? '<th></th>' : ''}</tr></tfoot></table></div>
+      <div class="tabla-caja"><table id="tPres" ${editPres ? '' : 'class="compacta"'}><thead><tr><th>Concepto</th><th>Categoría</th><th class="num">Cantidad</th><th class="num">Valor unitario</th><th class="num">Subtotal</th>${editPres ? '<th><span class="sr">Acciones</span></th>' : ''}</tr></thead><tbody></tbody>
+      <tfoot><tr><th colspan="4">Total</th><th class="num" id="totPres">${pesos(t.presupuesto)}</th>${editPres ? '<td></td>' : ''}</tr></tfoot></table></div>
       ${editPres ? '<div class="fila-acc" style="margin-top:12px"><button class="btn" id="guardarPres">Guardar presupuesto</button><span class="nota">Guarda antes de enviarlo a aprobación.</span></div>' : ''}
     </section>
 
     <section class="tarjeta"><div class="fila-acc" style="justify-content:space-between"><h2 style="font-size:26px">Facturas y soportes</h2>
       ${A.has('subir_factura') ? '<button class="btn" id="subirFac">+ Subir factura</button>' : ''}</div>
-      ${d.facturas.length ? `<div class="tabla-caja"><table><thead><tr><th>Soporte</th><th>Proveedor</th><th>Fecha</th><th>Categoría</th><th class="num">Valor</th><th>Estado</th><th></th></tr></thead><tbody>
+      ${d.facturas.length ? `<div class="tabla-caja"><table><thead><tr><th>Soporte</th><th>Proveedor</th><th>Fecha</th><th>Categoría</th><th class="num">Valor</th><th>Estado</th><th><span class="sr">Acciones</span></th></tr></thead><tbody>
       ${d.facturas.map((f) => `<tr>
         <td>${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener"><img class="miniatura" src="${esc(f.url)}" alt="Ver soporte" data-respaldo="Ver archivo"></a>` : '—'}
           ${f.xml_url ? `<br><a href="${esc(f.xml_url)}" target="_blank" rel="noopener">XML</a>` : ''}</td>

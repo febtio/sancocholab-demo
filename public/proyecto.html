@@ -5,19 +5,74 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proyecto — SancochoLab</title>
 <meta name="description" content="Proyecto de la comunidad SancochoLab.">
-<meta property="og:title" content="Proyecto — SancochoLab">
-<meta property="og:description" content="Proyecto de la comunidad SancochoLab.">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#A70D3C">
 <link rel="apple-touch-icon" href="/iconos/icono-180.png">
 <meta name="apple-mobile-web-app-title" content="SancochoLab">
+<!--compartir-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SancochoLab">
+<meta property="og:locale" content="es_CO">
+<meta property="og:title" content="Proyecto — SancochoLab">
+<meta property="og:description" content="Proyecto de la comunidad SancochoLab.">
+<meta property="og:url" content="https://sancocholab-demo.pages.dev/proyecto">
+<meta property="og:image" content="https://sancocholab-demo.pages.dev/img/compartir.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SancochoLab: cocinamos comunidad">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fuentes/oswald-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fuentes/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!--/compartir-->
 <link rel="stylesheet" href="/css/estilo.css">
 </head>
 <body>
-<main>
+<!--encabezado-->
+<a class="saltar" href="#principal">Saltar al contenido</a>
+<header class="enc">
+  <div class="aviso-demo"><span class="largo">Sitio de demostración — los datos marcados [DEMO] son ficticios.</span><span class="corto">Sitio de demostración</span></div>
+  <div class="cont">
+    <a class="logo" href="/"><div class="sello" aria-hidden="true">SCL</div><span>SancochoLab</span></a>
+    <button class="boton-menu" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="cajon">
+      <svg class="i-abrir" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="i-cerrar" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="cajon" id="cajon">
+      <nav class="menu" aria-label="Menú principal">
+        <a href="/nosotros">Nosotros</a><a href="/programas">Programas</a><a href="/proyectos" aria-current="page">Proyectos</a><a href="/agenda">Agenda</a><a href="/impacto">Impacto</a><a href="/contacto">Contacto</a>
+      </nav>
+      <div class="acciones">
+        <a class="miembros" href="/entrar">Miembros</a>
+        <a class="sesion oculto" href="/app/" title="Ir a mi panel"><span class="avatar"></span><span class="sesion-txt"><small>Mi panel</small><b></b></span></a>
+        <a class="btn rojo" href="/apoyanos">Apóyanos</a>
+      </div>
+    </div>
+    <div class="idioma" role="group" aria-label="Idioma / Language" data-sin-traducir>
+      <button type="button" data-idioma="es" aria-pressed="true" lang="es" title="Español">ES</button>
+      <button type="button" data-idioma="en" aria-pressed="false" lang="en" title="English">EN</button>
+    </div>
+  </div>
+</header>
+<noscript><p class="cont aviso-falla">Este sitio necesita JavaScript para mostrar proyectos, agenda y formularios. Actívalo en tu navegador.</p></noscript>
+<!--/encabezado-->
+<main id="principal" tabindex="-1">
 <article id="caja" class="cont cabecera-pag" aria-live="polite"><p>Cargando…</p></article>
 </main>
+<!--pie-->
+<footer class="pie">
+  <div class="cont cols">
+    <div><strong>Contacto</strong><a href="/contacto">Escríbenos</a><br><span>[correo de la fundación]</span></div>
+    <div><strong>Síguenos</strong><span>[Instagram · YouTube · Facebook]</span></div>
+    <div><strong>La fundación</strong><a href="/nosotros">Nosotros</a> · <a href="/impacto">Impacto y transparencia</a> · <a href="/entrar">Área de miembros</a></div>
+    <div class="pie-app"><strong>La app</strong><span>Lleva SancochoLab en tu celular.</span>
+      <button class="pie-instalar" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" ><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> <span>Instalar la app</span></button>
+      <small class="pie-ayuda oculto" role="status"></small></div>
+  </div>
+  <div class="cont pie-legal"><span>© 2026 Fundación SancochoLab</span><span>[NIT de la fundación]</span><a href="/privacidad">Privacidad y datos personales</a><a href="/contacto?tipo=otro">Reportar un problema</a></div>
+  <div class="marca" aria-hidden="true">SancochoLab</div>
+</footer>
+<!--/pie-->
 <script type="module" src="/js/p/proyecto.js"></script>
 </body>
 </html>

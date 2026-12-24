@@ -15,7 +15,7 @@
     { "src": "/iconos/icono-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Área de miembros", "short_name": "Miembros", "url": "/entrar.html", "icons": [{ "src": "/iconos/icono-192.png", "sizes": "192x192" }] },
-    { "name": "Proyectos", "url": "/proyectos.html", "icons": [{ "src": "/iconos/icono-192.png", "sizes": "192x192" }] }
+    { "name": "Área de miembros", "short_name": "Miembros", "url": "/entrar", "icons": [{ "src": "/iconos/icono-192.png", "sizes": "192x192" }] },
+    { "name": "Proyectos", "url": "/proyectos", "icons": [{ "src": "/iconos/icono-192.png", "sizes": "192x192" }] }
   ]
 }

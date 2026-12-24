@@ -10,8 +10,6 @@ CABEZA = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{titulo} — SancochoLab</title>
 <meta name="description" content="{desc}">
-<meta property="og:title" content="{titulo} — SancochoLab">
-<meta property="og:description" content="{desc}">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#A70D3C">
@@ -20,11 +18,11 @@ CABEZA = """<!doctype html>
 <link rel="stylesheet" href="/css/estilo.css">
 </head>
 <body>
-<main>
+<main id="principal" tabindex="-1">
 {cuerpo}
 </main>
 <script type="module">
-import {{ api, esc, numero, pesos, fecha, montarSitio, tarjetaProyecto, mensaje, icono, $, $$ }} from '/js/comun.js';
+import {{ api, esc, numero, pesos, fecha, montarSitio, tarjetaProyecto, mensaje, revisarFormulario, icono, $, $$ }} from '/js/comun.js';
 montarSitio();
 {js}
 </script>
@@ -47,7 +45,7 @@ PAGINAS["nosotros.html"] = ("Nosotros", "Quiénes somos: SancochoLab, una comuni
       <p class="nota">[Texto de historia de la fundación: pendiente de que el fundador lo revise y complete.]</p></div>
     <div><h2 style="font-size:26px;color:var(--vino);text-transform:uppercase">Lo que hacemos</h2>
       <p>Ollas comunitarias, formación, voluntariado y proyectos creados por jóvenes de la comunidad.</p>
-      <p><a href="/programas.html">Conoce los programas →</a></p></div>
+      <p><a href="/programas">Conoce los programas →</a></p></div>
     <div><h2 style="font-size:26px;color:var(--vino);text-transform:uppercase">Equipo y aliados</h2>
       <p class="nota">[Fotos y nombres del equipo y logos de aliados: pendientes.]</p></div>
   </div>
@@ -68,7 +66,7 @@ PAGINAS["programas.html"] = ("Programas", "Programas gratuitos de SancochoLab: o
     </ol>
   </div>
 </section>
-<section class="cont" style="padding-bottom:64px" id="lista" aria-live="polite"></section>
+<section class="cont cargando" style="padding-bottom:64px" id="lista" data-alto="alto"></section>
 """, """
 const VIS = [
   [/olla/i, 'olla', 'linear-gradient(135deg,#A70D3C,#7d0a2d)'],
@@ -79,6 +77,7 @@ const VIS = [
 $$('.cf-ico').forEach((e) => (e.innerHTML = icono(e.dataset.i)));
 $$('.cf-ico').forEach((e) => (e.innerHTML = icono(e.dataset.i)));
 const d = await api('/publico/programas');
+$('#lista').classList.remove('cargando');
 $('#lista').innerHTML = d.programas.map((p, i) => {
   const [, ic, fondo] = VIS.find(([re]) => re.test(p.nombre)) || VIS[i % 4];
   const chips = [p.costo && `<span class="chip dest">${icono('check')}${esc(p.costo)}</span>`, p.duracion && `<span class="chip">${icono('calendario')}${esc(p.duracion)}</span>`, (() => { const m = (p.meta || '').replace(p.duracion || '\u0000', '').replace(/^\s*·\s*|\s*·\s*$/g, '').trim(); return m && `<span class="chip">${esc(m)}</span>`; })()].filter(Boolean).join('');
@@ -89,8 +88,8 @@ $('#lista').innerHTML = d.programas.map((p, i) => {
       <p>${esc(p.descripcion)}</p>
       <div class="chips">${chips}</div>
       <div class="botones">
-        <a class="btn" href="/contacto.html?tipo=inscripcion&programa=${encodeURIComponent(p.nombre)}">Quiero inscribirme</a>
-        <a class="btn sec" href="/contacto.html?tipo=otro&programa=${encodeURIComponent(p.nombre)}">Tengo una pregunta</a>
+        <a class="btn" href="/contacto?tipo=inscripcion&programa=${encodeURIComponent(p.nombre)}">Quiero inscribirme</a>
+        <a class="btn sec" href="/contacto?tipo=otro&programa=${encodeURIComponent(p.nombre)}">Tengo una pregunta</a>
       </div>
     </div>
   </article>`;
@@ -109,7 +108,7 @@ PAGINAS["proyectos.html"] = ("Proyectos de la comunidad", "Proyectos creados por
     <div id="temas" class="fila-acc"></div>
   </form>
 </section>
-<section class="seccion" style="padding-top:0"><div class="cont rejilla" id="lista" aria-live="polite"></div></section>
+<section class="seccion" style="padding-top:0"><h2 class="sr">Lista de proyectos</h2><p class="sr" id="cuantos" role="status"></p><div class="cont rejilla cargando" id="lista" data-alto="alto"></div></section>
 """, """
 let tema = '';
 async function cargar() {
@@ -119,7 +118,9 @@ async function cargar() {
   if (q) p.set('q', q);
   const d = await api('/publico/proyectos?' + p);
   $('#temas').innerHTML = ['', ...d.temas].map((t) =>
-    `<button type="button" class="btn peq ${t === tema ? '' : 'sec'}" data-t="${esc(t)}">${esc(t || 'Todos')}</button>`).join('');
+    `<button type="button" class="btn peq ${t === tema ? '' : 'sec'}" aria-pressed="${t === tema}" data-t="${esc(t)}">${esc(t || 'Todos')}</button>`).join('');
+  $('#lista').classList.remove('cargando');
+  $('#cuantos').textContent = `${d.proyectos.length} proyectos encontrados`;
   $('#lista').innerHTML = d.proyectos.map(tarjetaProyecto).join('') || '<div class="vacio">No hay proyectos con ese filtro.</div>';
 }
 $('#temas').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { tema = b.dataset.t; cargar(); } });
@@ -138,7 +139,7 @@ try {
   const fotos = medios.filter((m) => m.tipo === 'foto');
   const videos = medios.filter((m) => m.tipo === 'video');
   $('#caja').innerHTML = `
-    <a href="/proyectos.html">← Todos los proyectos</a>
+    <a href="/proyectos">← Todos los proyectos</a>
     <div class="antetitulo" style="margin-top:24px">${esc(p.tema)} ${p.anio ? '· ' + esc(p.anio) : ''}</div>
     <h1 class="titulo-grande">${esc(p.titulo)}</h1>
     ${p.resumen ? `<p>${esc(p.resumen)}</p>` : ''}
@@ -155,7 +156,7 @@ try {
     ${fotos.length ? `<h2 style="margin:40px 0 14px;font-size:26px;color:var(--vino)">Fotos</h2><div class="galeria">${fotos.map((f) => `<img src="${esc(f.url)}" alt="${esc(f.descripcion || 'Foto del proyecto')}" loading="lazy">`).join('')}</div>` : ''}
     ${videos.length ? `<h2 style="margin:40px 0 14px;font-size:26px;color:var(--vino)">Videos</h2><div class="galeria" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr))">${videos.map((v) => `<iframe class="video" src="${esc(v.url_video)}" title="${esc(v.descripcion || 'Video del proyecto')}" allowfullscreen loading="lazy"></iframe>`).join('')}</div>` : ''}`;
 } catch (e) {
-  $('#caja').innerHTML = '<h1 class="titulo-grande">Proyecto no encontrado</h1><p><a href="/proyectos.html">Ver todos los proyectos</a></p>';
+  $('#caja').innerHTML = '<h1 class="titulo-grande">Proyecto no encontrado</h1><p><a href="/proyectos">Ver todos los proyectos</a></p>';
 }
 """)
 
@@ -165,10 +166,11 @@ PAGINAS["impacto.html"] = ("Impacto y transparencia", "Cifras de impacto de Sanc
   <h1 class="titulo-grande">Cada olla<br>cuenta</h1>
   <p>Las cifras salen directamente del registro de cada olla. El gasto se publica solo cuando tesorería revisó y aprobó todas las facturas.</p>
 </section>
-<section class="seccion" style="padding-top:24px"><div class="cont kpis" id="kpis"></div></section>
-<section class="seccion blanca"><div class="cont"><h2 class="titulo-grande" style="margin-bottom:32px">Ollas realizadas</h2><div id="ollas" style="display:grid;gap:20px"></div></div></section>
+<section class="seccion" style="padding-top:24px"><div class="cont kpis cargando" id="kpis" data-alto="bajo"></div></section>
+<section class="seccion blanca"><div class="cont"><h2 class="titulo-grande" style="margin-bottom:32px">Ollas realizadas</h2><div id="ollas" class="cargando" data-alto="alto" style="display:grid;gap:20px"></div></div></section>
 """, """
 const d = await api('/publico/impacto');
+$$('.cargando').forEach((e) => e.classList.remove('cargando'));
 const c = d.cifras;
 $('#kpis').innerHTML = [
   ['Ollas realizadas', numero(c.ollas_realizadas)], ['Platos servidos', numero(c.platos_servidos)], ['Manos voluntarias', numero(c.manos_voluntarias)],
@@ -192,13 +194,13 @@ PAGINAS["apoyanos.html"] = ("Apóyanos", "Cómo apoyar a SancochoLab: donar, ser
 <section class="seccion" style="padding-top:0"><div class="cont sumate">
   <div class="bloque b1" id="donar"><b>Dona</b><div><p style="margin:0 0 16px">Tu aporte se convierte en ollas comunitarias. Publicamos en qué se invierte cada peso.</p>
     <p class="nota" style="color:#fff">[Datos de la cuenta o enlace de la pasarela de donación: pendientes de la fundación.]</p>
-    <a class="btn blanco" href="/contacto.html?tipo=donacion">Quiero donar</a></div></div>
+    <a class="btn blanco" href="/contacto?tipo=donacion">Quiero donar</a></div></div>
   <div class="bloque b2" id="aliados"><b>Sé aliado</b><div><p style="margin:0 0 16px">Empresas, colectivos y organizaciones que construyen con nosotros: mercados, espacios, formación.</p>
-    <a class="btn blanco" href="/contacto.html?tipo=alianza">Hablemos</a></div></div>
+    <a class="btn blanco" href="/contacto?tipo=alianza">Hablemos</a></div></div>
   <div class="bloque b3" id="voluntario"><b>Voluntario</b><div><p style="margin:0 0 16px;color:var(--texto)">Pon tus manos y tu tiempo en las ollas, los talleres y la comunidad.</p>
-    <a class="btn" href="/contacto.html?tipo=voluntariado">Inscribirme</a></div></div>
+    <a class="btn" href="/contacto?tipo=voluntariado">Inscribirme</a></div></div>
 </div>
-<div class="cont" style="margin-top:32px"><a href="/impacto.html">Ver impacto y transparencia →</a></div></section>
+<div class="cont" style="margin-top:32px"><a href="/impacto">Ver impacto y transparencia →</a></div></section>
 """, "")
 
 PAGINAS["contacto.html"] = ("Contacto", "Súmate a SancochoLab: voluntariado, inscripción a programas, donaciones y alianzas.", """
@@ -227,15 +229,17 @@ PAGINAS["contacto.html"] = ("Contacto", "Súmate a SancochoLab: voluntariado, in
       <label class="campo">Tu nombre<input name="nombre" required maxlength="120" autocomplete="name"></label>
       <div class="dos">
         <label class="campo">Correo<input name="correo" type="email" required autocomplete="email"></label>
-        <label class="campo">WhatsApp o teléfono (opcional)<input name="telefono" type="tel" autocomplete="tel"></label>
+        <label class="campo">WhatsApp o teléfono (opcional)<input name="telefono" type="tel" maxlength="40" autocomplete="tel"></label>
       </div>
       <label class="campo">Mensaje<textarea name="mensaje" required maxlength="3000" id="mensaje"></textarea></label>
       <input type="hidden" name="tipo" id="tipo" value="voluntariado">
       <label class="sr">No llenar<input name="sitio_web" tabindex="-1" autocomplete="off"></label>
+      <label class="acepto"><input type="checkbox" name="acepta" value="si" required> <span><span>Autorizo que la fundación use estos datos solo para responderme.</span> <a href="/privacidad" target="_blank">Cómo los cuidamos</a></span></label>
       <div id="msj"></div>
       <button class="btn">Enviar</button>
-      <p class="nota" style="margin:0">Usamos tus datos solo para responderte.</p>
+
     </form>
+    <div class="gracias oculto" id="gracias" role="status"></div>
   </div>
   </dialog>
 </section>
@@ -250,10 +254,11 @@ const OPC = [
 $('#opciones').innerHTML = OPC.map(([v, ic, t, sub], i) => `<div class="opcion"${i === OPC.length - 1 ? ' style="grid-column:1/-1"' : ''}>
   <input type="radio" name="op" id="op-${v}" value="${v}"><label for="op-${v}"><span class="icono">${icono(ic)}</span><span><b>${t}</b><small>${sub}</small></span></label></div>`).join('');
 $$('.canal .icono').forEach((e) => (e.innerHTML = icono(e.dataset.i)));
-const progs = (await api('/publico/programas')).programas;
+// Si la lista de programas no carga, el formulario sigue funcionando
+const progs = await api('/publico/programas').then((r) => r.programas).catch(() => [{ nombre: 'Aún no sé cuál' }]);
 $('#sel-programa').innerHTML = progs.map((p) => `<option>${esc(p.nombre)}</option>`).join('');
 const ventana = $('#ventana');
-const abrir = () => { if (!ventana.open) { ventana.showModal(); document.body.classList.add('sin-scroll'); } };
+const abrir = () => { if (!ventana.open) { $('#f').classList.remove('oculto'); $('#gracias').classList.add('oculto'); mensaje($('#msj'), ''); ventana.showModal(); document.body.classList.add('sin-scroll'); } };
 const cerrar = () => ventana.close();
 ventana.addEventListener('close', () => {
   document.body.classList.remove('sin-scroll');
@@ -275,7 +280,7 @@ $('#opciones').addEventListener('click', (e) => {
   if (!inp) return;
   elegir(inp.value);
   abrir();
-  setTimeout(() => ventana.querySelector('input[name=nombre]')?.focus(), 50);
+  if (matchMedia('(hover: hover)').matches) setTimeout(() => ventana.querySelector('input[name=nombre]')?.focus(), 50); // en celular no se abre el teclado de golpe
 });
 const q = new URLSearchParams(location.search);
 elegir(q.get('tipo') || 'voluntariado');
@@ -287,15 +292,21 @@ if (q.get('programa')) {
 }
 $('#f').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (!revisarFormulario(e.target)) return;
   const datos = Object.fromEntries(new FormData(e.target));
   if (datos.tipo === 'inscripcion') datos.mensaje = `Programa: ${datos.programa}\n${datos.mensaje}`;
   delete datos.programa;
   const b = e.target.querySelector('button'); b.disabled = true;
   try {
     await api('/publico/contacto', { metodo: 'POST', datos });
-    $('#caja').innerHTML = `<div class="gracias"><div class="icono">${icono('check', 'style="width:36px;height:36px"')}</div>
-      <h2>¡Gracias, ${esc(datos.nombre.split(' ')[0])}!</h2><p style="margin:0">Recibimos tu mensaje. La coordinación te contactará pronto.</p>
-      <button type="button" class="btn sec" id="listo">Listo</button></div>`;
+    e.target.reset();
+    b.disabled = false;
+    $('#f').classList.add('oculto');
+    $('#gracias').innerHTML = `<div class="icono">${icono('check', 'style="width:36px;height:36px"')}</div>
+      <h2 tabindex="-1">¡Gracias, ${esc(datos.nombre.split(' ')[0])}!</h2><p style="margin:0">Recibimos tu mensaje. La coordinación te contactará pronto.</p>
+      <button type="button" class="btn sec" id="listo">Listo</button>`;
+    $('#gracias').classList.remove('oculto');
+    $('#gracias h2').focus();
     $('#listo').addEventListener('click', cerrar);
   } catch (err) { mensaje($('#msj'), err.message, 'error'); b.disabled = false; }
 });
@@ -309,7 +320,7 @@ PAGINAS["agenda.html"] = ("Agenda", "Agenda de SancochoLab: próximas ollas comu
 </section>
 <section class="cont agenda-sec" aria-labelledby="t-viene">
   <h2 class="agenda-tit" id="t-viene">Lo que viene</h2>
-  <div class="eventos" id="viene" aria-live="polite"></div>
+  <div class="eventos cargando" id="viene" data-alto="medio"></div>
 </section>
 <section class="cont agenda-sec" aria-labelledby="t-paso" style="padding-bottom:64px">
   <div class="agenda-cab"><h2 class="agenda-tit" id="t-paso">Lo que ha pasado</h2>
@@ -319,10 +330,11 @@ PAGINAS["agenda.html"] = ("Agenda", "Agenda de SancochoLab: próximas ollas comu
       <button type="button" data-f="noticia" aria-pressed="false">Noticias</button>
       <button type="button" data-f="olla" aria-pressed="false">Ollas</button>
     </div></div>
-  <ol class="linea" id="paso"></ol>
+  <ol class="linea cargando" id="paso" data-alto="alto"></ol>
 </section>
 """, """
 const d = await api('/publico/agenda');
+$$('.cargando').forEach((e) => e.classList.remove('cargando'));
 let filtro = 'todo';
 const en = () => document.documentElement.lang === 'en';
 const loc = () => (en() ? 'en-US' : 'es-CO');
@@ -341,7 +353,7 @@ function cuando(p) {
 }
 function viene() {
   $('#viene').innerHTML = d.proximos.map((p) => {
-    const wa = encodeURIComponent(`${tit(p)} — ${cuando(p)}${p.lugar ? ' · ' + p.lugar : ''}\\n${location.origin}/agenda.html#e${p.id}`);
+    const wa = encodeURIComponent(`${tit(p)} — ${cuando(p)}${p.lugar ? ' · ' + p.lugar : ''}\\n${location.origin}/agenda#e${p.id}`);
     return `<article class="evento" id="e${p.id}" data-sin-traducir>
       <div class="ev-fecha"><b>${fmt(p.fecha_inicio, { day: 'numeric' })}</b><span>${fmt(p.fecha_inicio, { month: 'short' }).replace('.', '')}</span></div>
       <div class="ev-txt">
@@ -350,7 +362,7 @@ function viene() {
         ${p.lugar ? `<p class="ev-meta">${icono('ubicacion')}<span>${esc(p.lugar)}</span></p>` : ''}
         ${res(p) ? `<p class="ev-res">${esc(res(p))}</p>` : ''}
         <div class="ev-acc">
-          <a class="btn peq" href="/contacto.html?tipo=voluntariado&evento=${encodeURIComponent(tit(p))}">${T('Me apunto', 'Count me in')}</a>
+          <a class="btn peq" href="/contacto?tipo=voluntariado&evento=${encodeURIComponent(tit(p))}">${T('Me apunto', 'Count me in')}</a>
           <a class="btn sec peq" href="/api/publico/agenda/${p.id}/calendario" download>${icono('calendario')} ${T('Calendario', 'Calendar')}</a>
           <a class="btn sec peq" href="https://wa.me/?text=${wa}" target="_blank" rel="noopener">${T('Compartir', 'Share')}</a>
         </div>
@@ -387,6 +399,69 @@ new MutationObserver(pintar).observe(document.documentElement, { attributes: tru
 if (location.hash) document.querySelector(location.hash)?.scrollIntoView({ block: 'center' });
 """)
 
+PAGINAS["privacidad.html"] = ("Privacidad y datos personales", "Qué datos recoge SancochoLab, para qué los usa y cómo pedir que se corrijan o se borren.", """
+<section class="cont cabecera-pag">
+  <div class="antetitulo">Privacidad</div>
+  <h1 class="titulo-grande">Cuidamos<br>tus datos</h1>
+  <p>Qué datos te pedimos, para qué los usamos y cómo puedes pedir que los borremos.</p>
+</section>
+<section class="seccion blanca"><div class="cont legal" data-sin-traducir>
+  <div class="solo-es">
+    <p class="msj info">Borrador: la fundación debe revisarlo con un abogado y completar los datos entre corchetes antes de publicar el sitio definitivo.</p>
+    <h2>En resumen</h2>
+    <ul><li>Solo pedimos lo necesario para responderte.</li><li>No vendemos ni compartimos tus datos con fines comerciales.</li><li>No usamos cookies de publicidad ni de seguimiento.</li><li>Puedes pedir que corrijamos o borremos tus datos cuando quieras.</li></ul>
+    <h2>Quién responde por tus datos</h2>
+    <p>Fundación SancochoLab, NIT [pendiente], [dirección], Colombia. Correo: [correo de la fundación].</p>
+    <h2>Qué datos recogemos y para qué</h2>
+    <ul>
+      <li><b>Formulario de contacto:</b> nombre, correo, teléfono (si lo escribes) y tu mensaje. Los usamos solo para responderte e inscribirte en lo que pidas. Solo los ven coordinación y administración.</li>
+      <li><b>Área de miembros:</b> nombre, correo, rol y lo que cada persona sube (proyectos, facturas, fotos).</li>
+      <li><b>Fotos y videos:</b> se publican solo con autorización de quienes aparecen. Si son menores de edad, la autorización la da su madre, padre o acudiente.</li>
+      <li><b>Asistente «Pregúntale a la olla»:</b> no guardamos tus preguntas. Si la inteligencia artificial está activa, la pregunta se envía a Google para generar la respuesta; no escribas datos personales allí.</li>
+    </ul>
+    <h2>Cookies y memoria del navegador</h2>
+    <p>Usamos una sola cookie, y solo si entras al área de miembros, para mantener tu sesión. Tu navegador también recuerda el idioma que elegiste. Nada más.</p>
+    <h2>Dónde se guardan</h2>
+    <p>En los servidores de Cloudflare, que pueden estar fuera de Colombia, con conexión cifrada y acceso por roles.</p>
+    <h2>Tus derechos</h2>
+    <p>La Ley 1581 de 2012 te permite conocer, actualizar, corregir y pedir que borremos tus datos, retirar tu autorización y presentar quejas ante la Superintendencia de Industria y Comercio.</p>
+    <p>Para ejercerlos, <a href="/contacto?tipo=otro">escríbenos</a>. Respondemos las consultas en máximo 10 días hábiles y los reclamos en máximo 15 días hábiles.</p>
+    <p class="nota">Versión del 24 de diciembre de 2026.</p>
+  </div>
+  <div class="solo-en" lang="en">
+    <p class="msj info">Draft: the foundation must review it with a lawyer and fill in the details in brackets before the final site goes live.</p>
+    <h2>In short</h2>
+    <ul><li>We only ask for what we need to reply to you.</li><li>We do not sell your data or share it for commercial purposes.</li><li>We use no advertising or tracking cookies.</li><li>You can ask us to correct or delete your data at any time.</li></ul>
+    <h2>Who is responsible for your data</h2>
+    <p>Fundación SancochoLab, tax ID (NIT) [pending], [address], Colombia. Email: [foundation email].</p>
+    <h2>What we collect and why</h2>
+    <ul>
+      <li><b>Contact form:</b> name, email, phone (if you give it) and your message. We use them only to reply and to sign you up for what you ask. Only our coordination and administration teams see them.</li>
+      <li><b>Members area:</b> name, email, role and whatever each person uploads (projects, invoices, photos).</li>
+      <li><b>Photos and videos:</b> published only with the permission of the people in them. For minors, a parent or guardian gives permission.</li>
+      <li><b>“Ask the pot” assistant:</b> we do not store your questions. If artificial intelligence is on, the question is sent to Google to generate the answer, so please do not write personal data there.</li>
+    </ul>
+    <h2>Cookies and browser memory</h2>
+    <p>We use a single cookie, only if you sign in to the members area, to keep your session open. Your browser also remembers the language you chose. Nothing else.</p>
+    <h2>Where it is stored</h2>
+    <p>On Cloudflare servers, which may be outside Colombia, with encrypted connections and role-based access.</p>
+    <h2>Your rights</h2>
+    <p>Colombian Law 1581 of 2012 lets you access, update, correct and request deletion of your data, withdraw your consent, and file complaints with the Superintendence of Industry and Commerce.</p>
+    <p>To exercise these rights, <a href="/contacto?tipo=otro">write to us</a>. We answer queries within 10 business days and claims within 15 business days.</p>
+    <p class="nota">Version of December 24, 2026.</p>
+  </div>
+</div></section>
+""", "")
+
+PAGINAS["404.html"] = ("Página no encontrada", "Esta página no existe en SancochoLab.", """
+<section class="cont cabecera-pag no-existe">
+  <div class="antetitulo">Error 404</div>
+  <h1 class="titulo-grande">Esta olla<br>está vacía</h1>
+  <p>La página que buscas no existe o cambió de lugar. Prueba con una de estas:</p>
+  <div class="botones" style="margin-top:24px"><a class="btn" href="/">Ir al inicio</a><a class="btn sec" href="/programas">Ver los programas</a><a class="btn sec" href="/contacto">Escríbenos</a></div>
+</section>
+""", "")
+
 for nombre, (titulo, desc, cuerpo, js) in PAGINAS.items():
     with open(os.path.join(RAIZ, nombre), "w") as f:
         f.write(CABEZA.format(titulo=titulo, desc=desc, cuerpo=cuerpo.strip(), js=js.strip()))
@@ -398,3 +473,5 @@ import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import extraer_scripts
 print('scripts extraídos:', extraer_scripts.todo())
+import subprocess as _sp
+_sp.run(['node', _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'armar.mjs')], check=True)

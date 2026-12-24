@@ -1,6 +1,6 @@
 // Script de la página /app/proyecto.html (generado por scripts/extraer_scripts.py)
 import { api, esc, pesos, fecha, numero, mensaje, comprimirImagen, $, $$ } from '/js/comun.js';
-import { iniciarPanel, estado, dialogo, ESTADOS_OLLA, ESTADOS_PROYECTO } from '/js/panel.js';
+import { iniciarPanel, estado, dialogo, confirmar, ESTADOS_OLLA, ESTADOS_PROYECTO } from '/js/panel.js';
 import { pintarMedios } from '/js/medios.js';
 const ctx = await iniciarPanel();
 const C = $('#contenido');
@@ -9,13 +9,13 @@ const id = qs.get('id');
 async function cargar() {
   let d;
   try { d = await api('/proyectos/' + encodeURIComponent(id)); }
-  catch (e) { C.innerHTML = `<h1>Proyecto</h1><div class="msj error">${esc(e.message)}</div><a href="/app/proyectos.html">← Volver</a>`; return; }
+  catch (e) { C.innerHTML = `<h1>Proyecto</h1><div class="msj error">${esc(e.message)}</div><a href="/app/proyectos">← Volver</a>`; return; }
   const p = d.proyecto, A = new Set(d.acciones), ed = A.has('editar');
   const dis = ed ? '' : 'disabled';
   C.innerHTML = `
-    <a href="/app/proyectos.html">← Proyectos</a>
+    <a href="/app/proyectos">← Proyectos</a>
     <div class="fila-acc" style="justify-content:space-between"><h1>${esc(p.titulo)}</h1>${estado(p.estado, ESTADOS_PROYECTO)}</div>
-    ${p.estado === 'publicado' ? `<p style="margin:0"><a href="/proyecto.html?id=${p.id}" target="_blank">Ver cómo se ve publicado →</a></p>` : ''}
+    ${p.estado === 'publicado' ? `<p style="margin:0"><a href="/proyecto?id=${p.id}" target="_blank">Ver cómo se ve publicado →</a></p>` : ''}
     ${p.comentario_revision ? `<div class="msj info"><b>Comentario de coordinación:</b> ${esc(p.comentario_revision)}</div>` : ''}
     <div class="fila-acc" id="acciones"></div><div id="msj"></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;align-items:start">

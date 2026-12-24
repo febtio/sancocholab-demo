@@ -1,0 +1,3 @@
+Contact: https://sancocholab-demo.pages.dev/contacto?tipo=otro
+Expires: 2027-12-24T00:00:00Z
+Preferred-Languages: es, en

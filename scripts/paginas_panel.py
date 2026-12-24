@@ -19,10 +19,11 @@ PLANTILLA = """<!doctype html>
 <link rel="stylesheet" href="/css/estilo.css">
 </head>
 <body>
-<div class="panel"><main class="contenido" id="contenido"><p>Cargando…</p></main></div>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="panel"><main class="contenido" id="contenido" tabindex="-1"><p role="status">Cargando…</p></main></div>
 <script type="module">
 import {{ api, esc, pesos, fecha, numero, mensaje, comprimirImagen, $, $$ }} from '/js/comun.js';
-import {{ iniciarPanel, estado, dialogo, ESTADOS_OLLA, ESTADOS_PROYECTO }} from '/js/panel.js';
+import {{ iniciarPanel, estado, dialogo, confirmar, ESTADOS_OLLA, ESTADOS_PROYECTO }} from '/js/panel.js';
 import {{ pintarMedios }} from '/js/medios.js';
 const ctx = await iniciarPanel();
 const C = $('#contenido');
@@ -46,16 +47,16 @@ C.innerHTML = `
       : '<div class="vacio">Todo al día. No tienes nada pendiente.</div>'}
   </section>
   <div class="fila-acc">
-    ${ctx.tiene('ollas.crear') ? '<a class="btn" href="/app/ollas.html?nueva=1">+ Nueva olla</a>' : ''}
-    <a class="btn sec" href="/app/proyectos.html?nuevo=1">+ Nuevo proyecto</a>
+    ${ctx.tiene('ollas.crear') ? '<a class="btn" href="/app/ollas?nueva=1">+ Nueva olla</a>' : ''}
+    <a class="btn sec" href="/app/proyectos?nuevo=1">+ Nuevo proyecto</a>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px">
     ${t.mis_ollas.length ? `<section class="tarjeta"><h2 style="font-size:24px;margin-bottom:12px">Ollas recientes</h2>
-      ${t.mis_ollas.map((o) => `<p class="fila-acc" style="justify-content:space-between;margin:8px 0"><a href="/app/olla.html?id=${o.id}">${esc(o.nombre)}</a>${estado(o.estado, ESTADOS_OLLA)}</p>`).join('')}
-      <a href="/app/ollas.html">Ver todas →</a></section>` : ''}
+      ${t.mis_ollas.map((o) => `<p class="fila-acc" style="justify-content:space-between;margin:8px 0"><a href="/app/olla?id=${o.id}">${esc(o.nombre)}</a>${estado(o.estado, ESTADOS_OLLA)}</p>`).join('')}
+      <a href="/app/ollas">Ver todas →</a></section>` : ''}
     <section class="tarjeta"><h2 style="font-size:24px;margin-bottom:12px">Mis proyectos</h2>
-      ${t.mis_proyectos.map((p) => `<p class="fila-acc" style="justify-content:space-between;margin:8px 0"><a href="/app/proyecto.html?id=${p.id}">${esc(p.titulo)}</a>${estado(p.estado, ESTADOS_PROYECTO)}</p>`).join('') || '<p class="nota">Aún no has creado proyectos.</p>'}
-      <a href="/app/proyectos.html">Ver mis proyectos →</a></section>
+      ${t.mis_proyectos.map((p) => `<p class="fila-acc" style="justify-content:space-between;margin:8px 0"><a href="/app/proyecto?id=${p.id}">${esc(p.titulo)}</a>${estado(p.estado, ESTADOS_PROYECTO)}</p>`).join('') || '<p class="nota">Aún no has creado proyectos.</p>'}
+      <a href="/app/proyectos">Ver mis proyectos →</a></section>
   </div>`;
 """)
 
@@ -73,7 +74,7 @@ async function cargar() {
     ${d.ollas.length ? `<div class="tarjeta tabla-caja"><table>
       <thead><tr><th>Olla</th><th>Fecha</th><th>Responsable</th><th>Estado</th><th class="num">Presupuesto</th><th class="num">Gastado (aprobado)</th><th class="num">Facturas por revisar</th></tr></thead>
       <tbody>${d.ollas.map((o) => `<tr>
-        <td><a href="/app/olla.html?id=${o.id}"><b>${esc(o.nombre)}</b></a><br><span class="nota">${esc(o.lugar)}</span></td>
+        <td><a href="/app/olla?id=${o.id}"><b>${esc(o.nombre)}</b></a><br><span class="nota">${esc(o.lugar)}</span></td>
         <td>${fecha(o.fecha)}</td><td>${esc(o.responsable_nombre)}</td><td>${estado(o.estado, d.estados)}</td>
         <td class="num">${pesos(o.presupuesto)}</td><td class="num">${pesos(o.gastado_aprobado)}</td><td class="num">${o.facturas_pendientes || '—'}</td></tr>`).join('')}
       </tbody></table></div>` : '<div class="vacio">No hay ollas con este filtro.</div>'}`;
@@ -102,7 +103,7 @@ async function nuevaOlla() {
     e.preventDefault();
     try {
       const r = await api('/ollas', { metodo: 'POST', datos: Object.fromEntries(new FormData(e.target)) });
-      location.href = '/app/olla.html?id=' + r.id;
+      location.href = '/app/olla?id=' + r.id;
     } catch (err) { mensaje(d.querySelector('#m'), err.message, 'error'); }
   });
 }
@@ -120,7 +121,7 @@ const NOM_FACT = { pendiente: 'Por revisar', aprobada: 'Aprobada', rechazada: 'R
 async function cargar() {
   let d;
   try { d = await api('/ollas/' + encodeURIComponent(id)); }
-  catch (e) { C.innerHTML = `<h1>Olla</h1><div class="msj error">${esc(e.message)}</div><a href="/app/ollas.html">← Volver</a>`; return; }
+  catch (e) { C.innerHTML = `<h1>Olla</h1><div class="msj error">${esc(e.message)}</div><a href="/app/ollas">← Volver</a>`; return; }
   const o = d.olla, t = d.totales, A = new Set(d.acciones);
   document.title = o.nombre + ' — SancochoLab';
   const idx = PASOS.indexOf(o.estado);
@@ -129,7 +130,7 @@ async function cargar() {
   const editPres = A.has('editar_presupuesto');
 
   C.innerHTML = `
-    <a href="/app/ollas.html">← Ollas</a>
+    <a href="/app/ollas">← Ollas</a>
     <div class="fila-acc" style="justify-content:space-between"><h1>${esc(o.nombre)}</h1>${estado(o.estado, ESTADOS_OLLA)}</div>
     <p class="nota" style="margin:0">${fecha(o.fecha)} · ${esc(o.lugar)}${o.territorio ? ' · ' + esc(o.territorio) : ''} · Responsable: <b>${esc(o.responsable_nombre)}</b></p>
     ${o.estado === 'cancelada' ? '' : `<ol class="pasos">${PASOS.map((p, i) => `<li class="${i < idx ? 'hecho' : i === idx ? 'actual' : ''}">${ESTADOS_OLLA[p]}</li>`).join('')}</ol>`}
@@ -147,14 +148,14 @@ async function cargar() {
 
     <section class="tarjeta"><div class="fila-acc" style="justify-content:space-between"><h2 style="font-size:26px">Presupuesto</h2>
       ${editPres ? '<button class="btn sec peq" id="addItem">+ Agregar ítem</button>' : ''}</div>
-      <div class="tabla-caja"><table id="tPres" ${editPres ? '' : 'class="compacta"'}><thead><tr><th>Concepto</th><th>Categoría</th><th class="num">Cantidad</th><th class="num">Valor unitario</th><th class="num">Subtotal</th>${editPres ? '<th></th>' : ''}</tr></thead><tbody></tbody>
-      <tfoot><tr><th colspan="4">Total</th><th class="num" id="totPres">${pesos(t.presupuesto)}</th>${editPres ? '<th></th>' : ''}</tr></tfoot></table></div>
+      <div class="tabla-caja"><table id="tPres" ${editPres ? '' : 'class="compacta"'}><thead><tr><th>Concepto</th><th>Categoría</th><th class="num">Cantidad</th><th class="num">Valor unitario</th><th class="num">Subtotal</th>${editPres ? '<th><span class="sr">Acciones</span></th>' : ''}</tr></thead><tbody></tbody>
+      <tfoot><tr><th colspan="4">Total</th><th class="num" id="totPres">${pesos(t.presupuesto)}</th>${editPres ? '<td></td>' : ''}</tr></tfoot></table></div>
       ${editPres ? '<div class="fila-acc" style="margin-top:12px"><button class="btn" id="guardarPres">Guardar presupuesto</button><span class="nota">Guarda antes de enviarlo a aprobación.</span></div>' : ''}
     </section>
 
     <section class="tarjeta"><div class="fila-acc" style="justify-content:space-between"><h2 style="font-size:26px">Facturas y soportes</h2>
       ${A.has('subir_factura') ? '<button class="btn" id="subirFac">+ Subir factura</button>' : ''}</div>
-      ${d.facturas.length ? `<div class="tabla-caja"><table><thead><tr><th>Soporte</th><th>Proveedor</th><th>Fecha</th><th>Categoría</th><th class="num">Valor</th><th>Estado</th><th></th></tr></thead><tbody>
+      ${d.facturas.length ? `<div class="tabla-caja"><table><thead><tr><th>Soporte</th><th>Proveedor</th><th>Fecha</th><th>Categoría</th><th class="num">Valor</th><th>Estado</th><th><span class="sr">Acciones</span></th></tr></thead><tbody>
       ${d.facturas.map((f) => `<tr>
         <td>${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener"><img class="miniatura" src="${esc(f.url)}" alt="Ver soporte" data-respaldo="Ver archivo"></a>` : '—'}
           ${f.xml_url ? `<br><a href="${esc(f.xml_url)}" target="_blank" rel="noopener">XML</a>` : ''}</td>
@@ -332,10 +333,10 @@ async function cargar() {
   const d = await api('/proyectos' + (todos ? '?todos=1' : ''));
   C.innerHTML = `
     <div class="fila-acc" style="justify-content:space-between"><h1>${todos ? 'Todos los proyectos' : 'Mis proyectos'}</h1><button class="btn" id="nuevo">+ Nuevo proyecto</button></div>
-    ${d.puede_revisar ? `<div class="fila-acc"><a class="btn peq ${todos ? 'sec' : ''}" href="/app/proyectos.html">Mis proyectos</a><a class="btn peq ${todos ? '' : 'sec'}" href="/app/proyectos.html?todos=1">Todos (revisión)</a></div>` : ''}
+    ${d.puede_revisar ? `<div class="fila-acc"><a class="btn peq ${todos ? 'sec' : ''}" href="/app/proyectos">Mis proyectos</a><a class="btn peq ${todos ? '' : 'sec'}" href="/app/proyectos?todos=1">Todos (revisión)</a></div>` : ''}
     <p class="nota" style="margin:0">Flujo: borrador → enviado a revisión → coordinación publica o devuelve con comentarios.</p>
     ${d.proyectos.length ? `<div class="tarjeta tabla-caja"><table class="lista-proy"><thead><tr><th>Proyecto</th><th>Tema</th><th>Autor</th><th>Estado</th><th>Actualizado</th></tr></thead><tbody>
-      ${d.proyectos.map((p) => `<tr><td><a href="/app/proyecto.html?id=${p.id}"><b>${esc(p.titulo)}</b></a></td><td>${esc(p.tema)}</td><td>${esc(p.autor_nombre || '')}</td>
+      ${d.proyectos.map((p) => `<tr><td><a href="/app/proyecto?id=${p.id}"><b>${esc(p.titulo)}</b></a></td><td>${esc(p.tema)}</td><td>${esc(p.autor_nombre || '')}</td>
       <td>${estado(p.estado, d.estados)}</td><td>${fecha(p.actualizado_en)}</td></tr>`).join('')}</tbody></table></div>`
       : '<div class="vacio">Todavía no hay proyectos. ¡Crea el primero!</div>'}`;
   $('#nuevo').addEventListener('click', () => nuevo(d.temas));
@@ -348,7 +349,7 @@ function nuevo(temas) {
     <div id="m"></div><div class="fila-acc"><button class="btn">Crear</button><button type="button" class="btn sec" data-cerrar-dialogo>Cancelar</button></div></form>`);
   dl.querySelector('form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    try { const r = await api('/proyectos', { metodo: 'POST', datos: Object.fromEntries(new FormData(e.target)) }); location.href = '/app/proyecto.html?id=' + r.id; }
+    try { const r = await api('/proyectos', { metodo: 'POST', datos: Object.fromEntries(new FormData(e.target)) }); location.href = '/app/proyecto?id=' + r.id; }
     catch (err) { mensaje(dl.querySelector('#m'), err.message, 'error'); }
   });
 }
@@ -361,13 +362,13 @@ const id = qs.get('id');
 async function cargar() {
   let d;
   try { d = await api('/proyectos/' + encodeURIComponent(id)); }
-  catch (e) { C.innerHTML = `<h1>Proyecto</h1><div class="msj error">${esc(e.message)}</div><a href="/app/proyectos.html">← Volver</a>`; return; }
+  catch (e) { C.innerHTML = `<h1>Proyecto</h1><div class="msj error">${esc(e.message)}</div><a href="/app/proyectos">← Volver</a>`; return; }
   const p = d.proyecto, A = new Set(d.acciones), ed = A.has('editar');
   const dis = ed ? '' : 'disabled';
   C.innerHTML = `
-    <a href="/app/proyectos.html">← Proyectos</a>
+    <a href="/app/proyectos">← Proyectos</a>
     <div class="fila-acc" style="justify-content:space-between"><h1>${esc(p.titulo)}</h1>${estado(p.estado, ESTADOS_PROYECTO)}</div>
-    ${p.estado === 'publicado' ? `<p style="margin:0"><a href="/proyecto.html?id=${p.id}" target="_blank">Ver cómo se ve publicado →</a></p>` : ''}
+    ${p.estado === 'publicado' ? `<p style="margin:0"><a href="/proyecto?id=${p.id}" target="_blank">Ver cómo se ve publicado →</a></p>` : ''}
     ${p.comentario_revision ? `<div class="msj info"><b>Comentario de coordinación:</b> ${esc(p.comentario_revision)}</div>` : ''}
     <div class="fila-acc" id="acciones"></div><div id="msj"></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;align-items:start">
@@ -482,7 +483,7 @@ else {
       <div class="kpi"><small>Diferencia</small><b>${pesos(tp - tg)}</b></div></div>
     <section class="tarjeta tabla-caja"><h2 style="font-size:24px;margin-bottom:8px">Por olla</h2><table>
       <thead><tr><th>Olla</th><th>Fecha</th><th>Estado</th><th class="num">Presupuesto</th><th class="num">Gastado</th><th class="num">Diferencia</th><th class="num">Costo por plato</th></tr></thead>
-      <tbody>${d.ollas.map((o) => `<tr><td><a href="/app/olla.html?id=${o.id}">${esc(o.nombre)}</a><br><span class="nota">${esc(o.responsable)}</span></td><td>${fecha(o.fecha)}</td>
+      <tbody>${d.ollas.map((o) => `<tr><td><a href="/app/olla?id=${o.id}">${esc(o.nombre)}</a><br><span class="nota">${esc(o.responsable)}</span></td><td>${fecha(o.fecha)}</td>
         <td>${estado(o.estado, d.estados)}</td><td class="num">${pesos(o.presupuesto)}</td><td class="num">${pesos(o.gastado)}</td>
         <td class="num" style="color:${o.presupuesto - o.gastado < 0 ? 'var(--rojo)' : 'inherit'}">${pesos(o.presupuesto - o.gastado)}</td>
         <td class="num">${o.platos_servidos && o.gastado ? pesos(o.gastado / o.platos_servidos) : '—'}</td></tr>`).join('')}</tbody></table></section>
@@ -498,12 +499,17 @@ const TIPOS = { voluntariado: 'Voluntariado', donacion: 'Donación', alianza: 'A
 async function cargar() {
   const d = await api('/mensajes');
   C.innerHTML = `<h1>Mensajes del sitio</h1>${d.mensajes.map((m) => `
-    <article class="tarjeta" style="display:grid;gap:8px;${m.atendido ? 'opacity:.6' : ''}">
+    <article class="tarjeta" style="display:grid;gap:8px;${m.atendido ? 'background:#fafafa;box-shadow:none;border:1px solid var(--borde)' : ''}">
       <div class="fila-acc" style="justify-content:space-between"><b>${esc(m.nombre)}</b><span class="estado ${m.atendido ? 'aprobado' : 'pendiente'}">${m.atendido ? 'Atendido' : 'Sin atender'}</span></div>
       <span class="nota">${esc(TIPOS[m.tipo] || m.tipo)} · ${fecha(m.creado_en)} · <a href="mailto:${esc(m.correo)}">${esc(m.correo)}</a>${m.telefono ? ' · ' + esc(m.telefono) : ''}</span>
       <p style="margin:0;white-space:pre-line">${esc(m.mensaje)}</p>
-      <div><button class="btn sec peq" data-id="${m.id}" data-a="${m.atendido ? 0 : 1}">${m.atendido ? 'Marcar sin atender' : 'Marcar atendido'}</button></div>
+      <div class="fila-acc"><button class="btn sec peq" data-id="${m.id}" data-a="${m.atendido ? 0 : 1}">${m.atendido ? 'Marcar sin atender' : 'Marcar atendido'}</button>
+        <button class="btn sec peq" data-borrar="${m.id}">Borrar</button></div>
     </article>`).join('') || '<div class="vacio">No hay mensajes.</div>'}`;
+  $$('[data-borrar]').forEach((b) => b.addEventListener('click', () => {
+    const m = d.mensajes.find((y) => y.id == b.dataset.borrar);
+    confirmar(`¿Borrar el mensaje de ${m.nombre}?`, 'Se eliminan también su correo y teléfono. No se puede deshacer.', 'Sí, borrar', async () => { await api('/mensajes/' + m.id, { metodo: 'DELETE' }); cargar(); });
+  }));
   $$('[data-a]').forEach((b) => b.addEventListener('click', async () => { await api('/mensajes/' + b.dataset.id, { metodo: 'PUT', datos: { atendido: b.dataset.a === '1' } }); cargar(); }));
 }
 if (!ctx.tiene('mensajes.ver')) C.innerHTML = '<div class="msj error">Tu rol no tiene acceso a esta sección.</div>'; else cargar();
@@ -522,9 +528,9 @@ function etiqueta(p) {
 async function cargar() {
   D = await api('/agenda');
   C.innerHTML = `<div class="fila-acc" style="justify-content:space-between"><h1>Agenda</h1><button class="btn" id="nuevo">+ Nueva publicación</button></div>
-    <p class="nota" style="margin:0">Eventos y noticias que se ven en la página <a href="/agenda.html" target="_blank">Agenda</a>. Las ollas realizadas aparecen allí solas.</p>
+    <p class="nota" style="margin:0">Eventos y noticias que se ven en la página <a href="/agenda" target="_blank">Agenda</a>. Las ollas realizadas aparecen allí solas.</p>
     <div id="msj"></div>
-    <div class="tarjeta tabla-caja"><table class="lista-proy"><thead><tr><th>Título</th><th>Tipo</th><th>Fecha</th><th>Estado</th><th></th></tr></thead><tbody>
+    <div class="tarjeta tabla-caja"><table class="lista-proy"><thead><tr><th>Título</th><th>Tipo</th><th>Fecha</th><th>Estado</th><th><span class="sr">Acciones</span></th></tr></thead><tbody>
     ${D.publicaciones.map((p) => `<tr><td><b>${esc(p.titulo)}</b></td><td>${p.tipo === 'evento' ? 'Evento' : 'Noticia'}</td><td>${esc(fl(p.fecha_inicio))}</td><td>${etiqueta(p)}</td>
       <td><div class="fila-acc"><button class="btn sec peq" data-ed="${p.id}">Editar</button><button class="btn sec peq" data-bo="${p.id}">Quitar</button></div></td></tr>`).join('')
       || '<tr><td colspan="5"><div class="vacio">Aún no hay publicaciones.</div></td></tr>'}</tbody></table></div>`;
@@ -585,17 +591,25 @@ async function cargar() {
     <details class="tarjeta roles-info"${matchMedia('(max-width: 700px)').matches ? '' : ' open'}><summary>Qué puede hacer cada rol</summary>
       ${Object.values(d.roles).map((r) => `<p style="margin:6px 0"><b>${esc(r.nombre)}:</b> ${esc(r.descripcion)}</p>`).join('')}</details>
     <div id="msj"></div>
-    <div class="tarjeta tabla-caja"><table class="lista-usu"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>
+    <div class="tarjeta tabla-caja"><table class="lista-usu"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th><span class="sr">Acciones</span></th></tr></thead><tbody>
       ${d.usuarios.map((u) => `<tr><td><b>${esc(u.nombre)}</b></td><td>${esc(u.correo)}</td>
         <td><select data-rol="${u.id}" aria-label="Rol de ${esc(u.nombre)}">${opRol(u.rol)}</select></td>
         <td>${u.activo ? '<span class="estado aprobado">Activo</span>' : '<span class="estado cancelada">Inactivo</span>'}</td>
         <td><div class="fila-acc"><button class="btn sec peq" data-act="${u.id}" data-v="${u.activo ? 0 : 1}">${u.activo ? 'Desactivar' : 'Activar'}</button>
           <button class="btn sec peq" data-clave="${u.id}">Nueva contraseña</button></div></td></tr>`).join('')}</tbody></table></div>`;
   const put = async (id, datos) => { try { await api('/usuarios/' + id, { metodo: 'PUT', datos }); cargar(); } catch (e) { mensaje($('#msj'), e.message, 'error'); } };
-  $$('[data-rol]').forEach((s) => s.addEventListener('change', () => put(s.dataset.rol, { rol: s.value })));
-  $$('[data-act]').forEach((b) => b.addEventListener('click', () => put(b.dataset.act, { activo: b.dataset.v === '1' })));
+  const quien = (id) => d.usuarios.find((u) => u.id == id);
+  $$('[data-rol]').forEach((s) => s.addEventListener('change', () => {
+    const u = quien(s.dataset.rol), r = d.roles[s.value];
+    confirmar(`¿Cambiar el rol de ${u.nombre}?`, `Pasa de ${d.roles[u.rol].nombre} a ${r.nombre}. ${r.descripcion}`, 'Sí, cambiar', () => put(u.id, { rol: s.value }), () => (s.value = u.rol));
+  }));
+  $$('[data-act]').forEach((b) => b.addEventListener('click', () => {
+    const u = quien(b.dataset.act);
+    if (b.dataset.v === '1') return put(u.id, { activo: true });
+    confirmar(`¿Desactivar a ${u.nombre}?`, 'No podrá entrar y se cierra su sesión. Puedes activarla de nuevo cuando quieras.', 'Sí, desactivar', () => put(u.id, { activo: false }));
+  }));
   $$('[data-clave]').forEach((b) => b.addEventListener('click', () => {
-    const dl = dialogo(`<h2>Nueva contraseña</h2><form class="form"><label class="campo">Contraseña (mín. 8 caracteres)<input name="c" type="text" minlength="8" required autocomplete="off"></label>
+    const dl = dialogo(`<h2>Nueva contraseña</h2><form class="form"><label class="campo">Contraseña (mín. 10 caracteres)<input name="c" type="text" minlength="10" required autocomplete="off"></label>
       <p class="nota" style="margin:0">Compártela con la persona por un canal seguro; ella puede cambiarla en "Mi cuenta".</p>
       <div class="fila-acc"><button class="btn">Guardar</button><button type="button" class="btn sec" data-cerrar-dialogo>Cancelar</button></div></form>`);
     dl.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); put(b.dataset.clave, { clave: e.target.c.value }); dl.close(); });
@@ -605,7 +619,7 @@ async function cargar() {
       <label class="campo">Nombre<input name="nombre" required maxlength="120"></label>
       <label class="campo">Correo<input name="correo" type="email" required></label>
       <div class="dos"><label class="campo">Rol<select name="rol">${opRol('miembro')}</select></label><label class="campo">Teléfono (opcional)<input name="telefono"></label></div>
-      <label class="campo">Contraseña inicial (mín. 8)<input name="clave" type="text" minlength="8" required autocomplete="off"></label>
+      <label class="campo">Contraseña inicial (mín. 10)<input name="clave" type="text" minlength="10" required autocomplete="off"></label>
       <div id="m"></div><div class="fila-acc"><button class="btn">Crear</button><button type="button" class="btn sec" data-cerrar-dialogo>Cancelar</button></div></form>`);
     dl.querySelector('form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -624,11 +638,11 @@ C.innerHTML = `<h1>Mi cuenta</h1>
   <p class="nota">Rol: <b>${esc(ctx.rol.nombre)}</b> — ${esc(ctx.rol.descripcion)}</p></section>
   <form class="tarjeta form" id="f" style="max-width:480px"><h2 style="font-size:24px">Cambiar contraseña</h2>
     <label class="campo">Contraseña actual<input name="actual" type="password" required autocomplete="current-password"></label>
-    <label class="campo">Nueva contraseña (mín. 8)<input name="nueva" type="password" minlength="8" required autocomplete="new-password"></label>
+    <label class="campo">Nueva contraseña (mín. 10)<input name="nueva" type="password" minlength="10" required autocomplete="new-password"></label>
     <div id="m"></div><button class="btn">Guardar</button></form>`;
 $('#f').addEventListener('submit', async (e) => {
   e.preventDefault();
-  try { await api('/auth/cambiar-clave', { metodo: 'POST', datos: Object.fromEntries(new FormData(e.target)) }); mensaje($('#m'), 'Contraseña actualizada.'); e.target.reset(); }
+  try { await api('/auth/cambiar-clave', { metodo: 'POST', datos: Object.fromEntries(new FormData(e.target)) }); mensaje($('#m'), 'Contraseña actualizada. Cerramos tu sesión en los demás dispositivos.'); e.target.reset(); }
   catch (err) { mensaje($('#m'), err.message, 'error'); }
 });
 """)

@@ -1,6 +1,6 @@
 // Script de la página /app/agenda.html (generado por scripts/extraer_scripts.py)
 import { api, esc, pesos, fecha, numero, mensaje, comprimirImagen, $, $$ } from '/js/comun.js';
-import { iniciarPanel, estado, dialogo, ESTADOS_OLLA, ESTADOS_PROYECTO } from '/js/panel.js';
+import { iniciarPanel, estado, dialogo, confirmar, ESTADOS_OLLA, ESTADOS_PROYECTO } from '/js/panel.js';
 import { pintarMedios } from '/js/medios.js';
 const ctx = await iniciarPanel();
 const C = $('#contenido');
@@ -16,9 +16,9 @@ function etiqueta(p) {
 async function cargar() {
   D = await api('/agenda');
   C.innerHTML = `<div class="fila-acc" style="justify-content:space-between"><h1>Agenda</h1><button class="btn" id="nuevo">+ Nueva publicación</button></div>
-    <p class="nota" style="margin:0">Eventos y noticias que se ven en la página <a href="/agenda.html" target="_blank">Agenda</a>. Las ollas realizadas aparecen allí solas.</p>
+    <p class="nota" style="margin:0">Eventos y noticias que se ven en la página <a href="/agenda" target="_blank">Agenda</a>. Las ollas realizadas aparecen allí solas.</p>
     <div id="msj"></div>
-    <div class="tarjeta tabla-caja"><table class="lista-proy"><thead><tr><th>Título</th><th>Tipo</th><th>Fecha</th><th>Estado</th><th></th></tr></thead><tbody>
+    <div class="tarjeta tabla-caja"><table class="lista-proy"><thead><tr><th>Título</th><th>Tipo</th><th>Fecha</th><th>Estado</th><th><span class="sr">Acciones</span></th></tr></thead><tbody>
     ${D.publicaciones.map((p) => `<tr><td><b>${esc(p.titulo)}</b></td><td>${p.tipo === 'evento' ? 'Evento' : 'Noticia'}</td><td>${esc(fl(p.fecha_inicio))}</td><td>${etiqueta(p)}</td>
       <td><div class="fila-acc"><button class="btn sec peq" data-ed="${p.id}">Editar</button><button class="btn sec peq" data-bo="${p.id}">Quitar</button></div></td></tr>`).join('')
       || '<tr><td colspan="5"><div class="vacio">Aún no hay publicaciones.</div></td></tr>'}</tbody></table></div>`;

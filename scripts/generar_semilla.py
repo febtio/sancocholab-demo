@@ -6,7 +6,8 @@ Las cuentas demo usan la contraseña de prueba definida abajo (CLAVE_DEMO); cám
 import hashlib, io, os, secrets
 from PIL import Image, ImageDraw, ImageFont
 
-CLAVE_DEMO = "OllaDemo2026"
+import os
+CLAVE_DEMO = os.environ["CLAVE"]  # nunca escribir la contraseña en el repositorio
 ITER = 60000
 SALIDA = os.path.join(os.path.dirname(__file__), "..", "seed", "demo.sql")
 

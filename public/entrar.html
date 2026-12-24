@@ -10,6 +10,21 @@
 <meta name="theme-color" content="#A70D3C">
 <link rel="apple-touch-icon" href="/iconos/icono-180.png">
 <meta name="apple-mobile-web-app-title" content="SancochoLab">
+<!--compartir-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SancochoLab">
+<meta property="og:locale" content="es_CO">
+<meta property="og:title" content="Área de miembros — SancochoLab">
+<meta property="og:description" content="">
+<meta property="og:url" content="https://sancocholab-demo.pages.dev/entrar">
+<meta property="og:image" content="https://sancocholab-demo.pages.dev/img/compartir.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SancochoLab: cocinamos comunidad">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fuentes/oswald-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fuentes/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!--/compartir-->
 <link rel="stylesheet" href="/css/estilo.css">
 <style>
   .acceso { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
@@ -42,7 +57,7 @@
 </style>
 </head>
 <body>
-<main class="acceso">
+<main class="acceso" id="principal">
   <section class="acceso-marca">
     <div class="fila-acc" style="justify-content:space-between">
       <a class="logo" href="/"><div class="sello" aria-hidden="true">SCL</div><span>SancochoLab</span></a>
@@ -56,7 +71,7 @@
         <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Cada peso queda con su soporte, a la vista de quien corresponde.</li>
       </ul>
     </div>
-    <small style="opacity:.7">Fundación SancochoLab</small>
+    <small style="color:#fde8eb">Fundación SancochoLab</small>
   </section>
 
   <section class="acceso-form">
@@ -66,11 +81,12 @@
       <p class="sub">Usa el correo con el que la fundación te registró.</p>
       <form id="f" class="form">
         <label class="campo">Correo<input name="correo" type="email" required autocomplete="username"></label>
-        <label class="campo">Contraseña<input name="clave" type="password" required autocomplete="current-password"></label>
+        <label class="campo" for="clave">Contraseña</label>
+        <div class="campo-clave"><input id="clave" name="clave" type="password" required autocomplete="current-password"><button type="button" id="ver" aria-pressed="false" aria-controls="clave">Mostrar</button></div>
         <div id="msj"></div>
         <button class="btn">Entrar</button>
       </form>
-      <p class="nota" style="margin:0">¿No tienes cuenta? La coordinación crea las cuentas. <a href="/contacto.html">Escríbenos</a>.</p>
+      <p class="nota" style="margin:0">¿No tienes cuenta? La coordinación crea las cuentas. ¿Olvidaste tu contraseña? Pide una nueva a administración. <a href="/contacto">Escríbenos</a>.</p>
       <div class="demo">
         <p><b>¿Probando el demo?</b> Elige un rol y escribe la contraseña de la guía.</p>
         <div class="chips" id="demo"></div>

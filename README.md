@@ -55,16 +55,25 @@ wrangler.toml     Configuración de Cloudflare (D1, R2 opcional, variables)
 npm install
 npm run db:migrar:local && npm run db:semilla:local
 npm run dev                 # http://127.0.0.1:8788
-npm run probar              # 63 pruebas de la API (con el servidor local corriendo)
+npm run probar              # pruebas de la API (con el servidor local corriendo)
 ```
 
 ## Seguridad (resumen)
 
-- Contraseñas con PBKDF2-SHA256 y sal propia. Sesiones en cookie HttpOnly + SameSite=Lax + Secure.
-- Permisos verificados en el servidor en cada acción (no solo se ocultan botones).
-- Las facturas y las fotos sin aprobar son privadas: solo las ven su autor, el responsable de la olla y los roles de revisión.
-- Las escrituras desde otro origen se rechazan (protección CSRF). Todo el texto de usuarios se escapa al mostrarlo.
-- Solo se aceptan JPG, PNG, WEBP, PDF y XML. Las claves de IA van como **secretos** de Cloudflare, nunca en el código.
+- Contraseñas con PBKDF2-SHA256 y sal propia, mínimo 10 caracteres. En la base solo queda la huella del código de sesión.
+- La sesión se cierra tras 1 h sin uso, a las 12 h como máximo, y en todos los dispositivos al cambiar la contraseña.
+- Tras 6 intentos fallidos de entrada se bloquea 15 minutos. El formulario, el asistente y la IA también tienen tope (tabla `limites`, sin guardar IP).
+- Permisos verificados en el servidor en cada acción. Facturas, fotos sin aprobar y contenido despublicado son privados.
+- Se comprueba el contenido real de cada archivo (JPG, PNG, WEBP, PDF, XML), no solo su nombre.
+- Escrituras desde otro sitio rechazadas (CSRF), CSP estricta sin scripts en línea, HSTS y sin marcos externos.
+- El formulario de contacto exige autorización de datos (Ley 1581 de 2012) y guarda cuándo se dio.
+- **Nunca** escribir contraseñas en el repositorio: las pruebas leen la variable `CLAVE` o el archivo local `.clave-demo`.
+
+## Al pasar al sitio definitivo
+
+1. Quitar `X-Robots-Tag: noindex` de `public/_headers`.
+2. Generar las páginas con el dominio real: `SITIO=https://www.sancocholab.com node scripts/armar.mjs`, y actualizar `.well-known/security.txt`.
+3. Aplicar `migrations/` en orden y no cargar `seed/`.
 
 ## Auditoría antes de publicar
 

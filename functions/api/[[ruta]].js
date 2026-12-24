@@ -1,6 +1,6 @@
 // Punto de entrada de la API: /api/*
 import { crearRouter } from '../../lib/router.js';
-import { usuarioDeSesion } from '../../lib/auth.js';
+import { usuarioDeSesion, leerToken } from '../../lib/auth.js';
 import { json } from '../../lib/util.js';
 import { rutasAuth } from '../../lib/rutas/auth.js';
 import { rutasPublico } from '../../lib/rutas/publico.js';
@@ -11,8 +11,8 @@ import { rutasAgenda } from '../../lib/rutas/agenda.js';
 
 const despachar = crearRouter([...rutasAuth, ...rutasPublico, ...rutasOllas, ...rutasProyectos, ...rutasAdmin, ...rutasAgenda]);
 
-export async function onRequest({ request, env }) {
-  if (!env.DB) return json({ error: 'La base de datos no está conectada (falta el binding DB).' }, 500);
+export async function onRequest({ request, env, waitUntil }) {
+  if (!env.DB) return seguro(json({ error: 'El servicio no está disponible en este momento.' }, 503));
   const url = new URL(request.url);
 
   // Protección CSRF: las escrituras deben venir del mismo sitio
@@ -24,9 +24,30 @@ export async function onRequest({ request, env }) {
     }
   }
 
-  const usuario = await usuarioDeSesion(env.DB, request);
+  const peso = Number(request.headers.get('content-length') || 0);
+  const esFormulario = (request.headers.get('content-type') || '').startsWith('multipart/form-data');
+  if (peso > (esFormulario ? 12e6 : 2e5)) return seguro(json({ error: 'El envío es demasiado grande.' }, 413));
+
   const ruta = url.pathname.replace(/^\/api/, '') || '/';
-  return seguro(await despachar({ request, env, url, ruta, usuario }));
+  try {
+    // Lo público se guarda 60 s en la red de Cloudflare: miles de visitas a la vez no llegan a la base de datos.
+    // Quien tiene sesión siempre ve lo último.
+    const guardable = request.method === 'GET' && /^\/publico\//.test(ruta) && !leerToken(request) && typeof caches !== 'undefined';
+    if (guardable) {
+      const g = await caches.default.match(request);
+      if (g) return g;
+    }
+    const usuario = await usuarioDeSesion(env.DB, request);
+    const res = seguro(await despachar({ request, env, url, ruta, usuario }));
+    if (guardable && res.status === 200) {
+      res.headers.set('Cache-Control', 'public, max-age=30, s-maxage=60');
+      if (waitUntil) waitUntil(caches.default.put(request, res.clone()));
+    }
+    return res;
+  } catch (e) {
+    console.error(e);
+    return seguro(json({ error: 'Ocurrió un error inesperado. Intenta de nuevo.' }, 500));
+  }
 }
 
 // Cabeceras de seguridad para todas las respuestas de la API

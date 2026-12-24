@@ -5,17 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SancochoLab — Cocinamos comunidad</title>
 <meta name="description" content="SancochoLab es una comunidad en Colombia: ollas comunitarias, formación y voluntariado para construir formas más justas, afectivas y resilientes de habitar el mundo.">
-<meta property="og:title" content="SancochoLab — Cocinamos comunidad">
-<meta property="og:description" content="Ollas comunitarias, formación y voluntariado en Colombia.">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#A70D3C">
 <link rel="apple-touch-icon" href="/iconos/icono-180.png">
 <meta name="apple-mobile-web-app-title" content="SancochoLab">
+<!--compartir-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SancochoLab">
+<meta property="og:locale" content="es_CO">
+<meta property="og:title" content="SancochoLab — Cocinamos comunidad">
+<meta property="og:description" content="SancochoLab es una comunidad en Colombia: ollas comunitarias, formación y voluntariado para construir formas más justas, afectivas y resilientes de habitar el mundo.">
+<meta property="og:url" content="https://sancocholab-demo.pages.dev/">
+<meta property="og:image" content="https://sancocholab-demo.pages.dev/img/compartir.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SancochoLab: cocinamos comunidad">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fuentes/oswald-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fuentes/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!--/compartir-->
 <link rel="stylesheet" href="/css/estilo.css">
 </head>
 <body>
-<main>
+<!--encabezado-->
+<a class="saltar" href="#principal">Saltar al contenido</a>
+<header class="enc">
+  <div class="aviso-demo"><span class="largo">Sitio de demostración — los datos marcados [DEMO] son ficticios.</span><span class="corto">Sitio de demostración</span></div>
+  <div class="cont">
+    <a class="logo" href="/"><div class="sello" aria-hidden="true">SCL</div><span>SancochoLab</span></a>
+    <button class="boton-menu" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="cajon">
+      <svg class="i-abrir" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="i-cerrar" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="cajon" id="cajon">
+      <nav class="menu" aria-label="Menú principal">
+        <a href="/nosotros">Nosotros</a><a href="/programas">Programas</a><a href="/proyectos">Proyectos</a><a href="/agenda">Agenda</a><a href="/impacto">Impacto</a><a href="/contacto">Contacto</a>
+      </nav>
+      <div class="acciones">
+        <a class="miembros" href="/entrar">Miembros</a>
+        <a class="sesion oculto" href="/app/" title="Ir a mi panel"><span class="avatar"></span><span class="sesion-txt"><small>Mi panel</small><b></b></span></a>
+        <a class="btn rojo" href="/apoyanos">Apóyanos</a>
+      </div>
+    </div>
+    <div class="idioma" role="group" aria-label="Idioma / Language" data-sin-traducir>
+      <button type="button" data-idioma="es" aria-pressed="true" lang="es" title="Español">ES</button>
+      <button type="button" data-idioma="en" aria-pressed="false" lang="en" title="English">EN</button>
+    </div>
+  </div>
+</header>
+<noscript><p class="cont aviso-falla">Este sitio necesita JavaScript para mostrar proyectos, agenda y formularios. Actívalo en tu navegador.</p></noscript>
+<!--/encabezado-->
+<main id="principal" tabindex="-1">
   <section class="cont portada" style="padding-top:24px">
     <h1>Cocinamos<br>comunidad.</h1>
     <div class="fila">
@@ -26,13 +67,13 @@
       <div class="texto">
         <p>SancochoLab es más que un proyecto: es una comunidad. Nos mueve el deseo de construir juntos, desde lo cotidiano y lo simbólico, formas más justas, afectivas y resilientes de habitar el mundo.</p>
         <div class="botones">
-          <a class="btn" href="/programas.html">Participa</a>
-          <a class="btn sec" href="/apoyanos.html">Apóyanos</a>
+          <a class="btn" href="/programas">Participa</a>
+          <a class="btn sec" href="/apoyanos">Apóyanos</a>
         </div>
       </div>
     </div>
   </section>
-  <div class="cont"><a class="proximo oculto" id="proximo" href="/agenda.html"></a></div>
+  <div class="cont"><a class="proximo oculto" id="proximo" href="/agenda"></a></div>
 
   <div class="cinta-caja" aria-hidden="true">
     <div class="cinta"><span>Ollas comunitarias<b></b>Formación<b></b>Voluntariado<b></b>Juventudes<b></b>Arte y cultura<b></b>Huerta<b></b>Comunidad<b></b>Ollas comunitarias<b></b>Formación<b></b>Voluntariado<b></b>Juventudes<b></b>Arte y cultura<b></b>Huerta<b></b>Comunidad<b></b></span><span>Ollas comunitarias<b></b>Formación<b></b>Voluntariado<b></b>Juventudes<b></b>Arte y cultura<b></b>Huerta<b></b>Comunidad<b></b>Ollas comunitarias<b></b>Formación<b></b>Voluntariado<b></b>Juventudes<b></b>Arte y cultura<b></b>Huerta<b></b>Comunidad<b></b></span></div>
@@ -44,12 +85,12 @@
         <div class="impacto-intro">
           <h2>Lo que hemos cocinado juntos</h2>
           <p>Cifras que salen directamente del registro de cada olla y de cada proyecto.</p>
-          <a href="/impacto.html">Ver impacto y transparencia →</a>
+          <a href="/impacto">Ver impacto y transparencia →</a>
         </div>
-        <div class="impacto-cifras" id="cifras" aria-live="polite">
-          <div class="dato"><div class="icono" data-ico="olla"></div><b data-cifra="0">0</b><span>platos servidos</span></div>
-          <div class="dato"><div class="icono" data-ico="corazon"></div><b data-cifra="0">0</b><span>manos voluntarias</span></div>
-          <div class="dato"><div class="icono" data-ico="brote"></div><b data-cifra="0">0</b><span>proyectos de la comunidad</span></div>
+        <div class="impacto-cifras" id="cifras">
+          <div class="dato"><div class="icono" data-ico="olla"></div><b>—</b><span>platos servidos</span></div>
+          <div class="dato"><div class="icono" data-ico="corazon"></div><b>—</b><span>manos voluntarias</span></div>
+          <div class="dato"><div class="icono" data-ico="brote"></div><b>—</b><span>proyectos de la comunidad</span></div>
         </div>
       </div>
     </div>
@@ -58,7 +99,7 @@
   <section class="seccion blanca">
     <div class="cont">
       <div class="cabeza"><h2 class="titulo-grande">La receta</h2><p>Cuatro ingredientes, una misma olla. Elige por dónde quieres entrar.</p></div>
-      <div class="receta" id="receta"></div>
+      <div class="receta cargando" id="receta" data-alto="medio"></div>
     </div>
   </section>
 
@@ -68,9 +109,9 @@
         <div class="antetitulo">Hecho por la comunidad</div>
         <h2 class="titulo-grande">Lo que<br>se cocina</h2>
         <p>Proyectos creados por jóvenes y miembros de SancochoLab: arte, cultura, huerta y comunidad.</p>
-        <a class="btn sec" href="/proyectos.html">Ver todos los proyectos</a>
+        <a class="btn sec" href="/proyectos">Ver todos los proyectos</a>
       </div>
-      <div class="cocina-grid" id="proyectos"></div>
+      <div class="cocina-grid cargando" id="proyectos" data-alto="alto"></div>
     </div>
   </section>
 
@@ -85,13 +126,27 @@
     <div class="cont">
       <h2 class="titulo-grande" style="margin-bottom:28px">Súmate<br>a la olla</h2>
       <div class="sumate">
-        <a class="bloque b1" href="/apoyanos.html#donar"><b>Dona</b><span>Tu aporte llena una olla →</span></a>
-        <a class="bloque b2" href="/apoyanos.html#aliados"><b>Sé aliado</b><span>Construyamos juntos →</span></a>
-        <a class="bloque b3" href="/contacto.html?tipo=voluntariado"><b>Voluntario</b><span>Pon las manos →</span></a>
+        <a class="bloque b1" href="/apoyanos#donar"><b>Dona</b><span>Tu aporte llena una olla →</span></a>
+        <a class="bloque b2" href="/apoyanos#aliados"><b>Sé aliado</b><span>Construyamos juntos →</span></a>
+        <a class="bloque b3" href="/contacto?tipo=voluntariado"><b>Voluntario</b><span>Pon las manos →</span></a>
       </div>
     </div>
   </section>
 </main>
+<!--pie-->
+<footer class="pie">
+  <div class="cont cols">
+    <div><strong>Contacto</strong><a href="/contacto">Escríbenos</a><br><span>[correo de la fundación]</span></div>
+    <div><strong>Síguenos</strong><span>[Instagram · YouTube · Facebook]</span></div>
+    <div><strong>La fundación</strong><a href="/nosotros">Nosotros</a> · <a href="/impacto">Impacto y transparencia</a> · <a href="/entrar">Área de miembros</a></div>
+    <div class="pie-app"><strong>La app</strong><span>Lleva SancochoLab en tu celular.</span>
+      <button class="pie-instalar" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" ><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> <span>Instalar la app</span></button>
+      <small class="pie-ayuda oculto" role="status"></small></div>
+  </div>
+  <div class="cont pie-legal"><span>© 2026 Fundación SancochoLab</span><span>[NIT de la fundación]</span><a href="/privacidad">Privacidad y datos personales</a><a href="/contacto?tipo=otro">Reportar un problema</a></div>
+  <div class="marca" aria-hidden="true">SancochoLab</div>
+</footer>
+<!--/pie-->
 <script type="module" src="/js/p/index.js"></script>
 </body>
 </html>

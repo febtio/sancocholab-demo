@@ -3,14 +3,14 @@ import { api, esc, $, $$, icono, prepararApp } from '/js/comun.js';
 
 const MENU = [
   ['/app/', 'Inicio', null, 'casa'],
-  ['/app/ollas.html', 'Ollas comunitarias', ['ollas.propias', 'ollas.ver_todas'], 'olla'],
-  ['/app/proyectos.html', 'Proyectos', ['proyectos.propios'], 'brote'],
-  ['/app/fotos.html', 'Fotos por aprobar', ['medios.revisar'], 'foto'],
-  ['/app/reportes.html', 'Reportes de gastos', ['reportes.ver'], 'grafica'],
-  ['/app/agenda.html', 'Agenda', ['agenda.gestionar'], 'calendario'],
-  ['/app/mensajes.html', 'Mensajes', ['mensajes.ver'], 'mensaje'],
-  ['/app/usuarios.html', 'Usuarios y roles', ['usuarios.gestionar'], 'personas'],
-  ['/app/cuenta.html', 'Mi cuenta', null, 'usuario'],
+  ['/app/ollas', 'Ollas comunitarias', ['ollas.propias', 'ollas.ver_todas'], 'olla'],
+  ['/app/proyectos', 'Proyectos', ['proyectos.propios'], 'brote'],
+  ['/app/fotos', 'Fotos por aprobar', ['medios.revisar'], 'foto'],
+  ['/app/reportes', 'Reportes de gastos', ['reportes.ver'], 'grafica'],
+  ['/app/agenda', 'Agenda', ['agenda.gestionar'], 'calendario'],
+  ['/app/mensajes', 'Mensajes', ['mensajes.ver'], 'mensaje'],
+  ['/app/usuarios', 'Usuarios y roles', ['usuarios.gestionar'], 'personas'],
+  ['/app/cuenta', 'Mi cuenta', null, 'usuario'],
 ];
 
 export async function iniciarPanel() {
@@ -21,7 +21,7 @@ export async function iniciarPanel() {
     yo = { usuario: null };
   }
   if (!yo.usuario) {
-    location.href = '/entrar.html?volver=' + encodeURIComponent(location.pathname + location.search);
+    location.href = '/entrar?volver=' + encodeURIComponent(location.pathname + location.search);
     throw new Error('sin sesión');
   }
   const caps = new Set(yo.capacidades);
@@ -37,7 +37,7 @@ export async function iniciarPanel() {
     <div class="desplegable" id="menu-panel">
     <nav aria-label="Menú del área de miembros">
       ${MENU.filter(([, , req]) => !req || req.some(tiene))
-        .map(([u, t, , ic]) => `<a href="${u}"${aqui === u || (u === '/app/' && aqui === '/app/index.html') || (aqui === '/app/olla.html' && u === '/app/ollas.html') || (aqui === '/app/proyecto.html' && u === '/app/proyectos.html') ? ' aria-current="page"' : ''}>${icono(ic)}<span>${t}</span></a>`).join('')}
+        .map(([u, t, , ic]) => `<a href="${u}"${aqui === u || (u === '/app/' && aqui === '/app/index.html') || (aqui === '/app/olla' && u === '/app/ollas') || (aqui === '/app/proyecto' && u === '/app/proyectos') ? ' aria-current="page"' : ''}>${icono(ic)}<span>${t}</span></a>`).join('')}
     </nav>
     <a class="volver-sitio" href="/">← Volver al sitio web</a>
     <div class="quien"><div><b>${esc(yo.usuario.nombre)}</b>${esc(yo.rol.nombre)}</div>
@@ -57,11 +57,11 @@ export async function iniciarPanel() {
   prepararApp();
   $('#salir').addEventListener('click', async () => {
     await api('/auth/salir', { metodo: 'POST' });
-    location.href = '/entrar.html';
+    location.href = '/entrar';
   });
   // En celular las tablas se muestran como tarjetas: cada celda lleva el nombre de su columna
   const etiquetar = () => $$('.contenido table').forEach((t) => {
-    const cab = [...t.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+    const cab = [...t.querySelectorAll('thead th')].map((th) => (th.querySelector('.sr') ? '' : th.textContent.trim()));
     t.querySelectorAll('tbody tr').forEach((tr) => [...tr.children].forEach((td, i) => {
       if (!td.hasAttribute('data-et')) td.setAttribute('data-et', cab[i] || '');
     }));
@@ -86,6 +86,24 @@ export function dialogo(html) {
   d.showModal();
   return d;
 }
+
+// Pregunta antes de hacer algo delicado
+export function confirmar(titulo, detalle, si, alAceptar, alCancelar) {
+  const d = dialogo(`<h2>${esc(titulo)}</h2><p>${esc(detalle)}</p><div class="fila-acc"><button type="button" class="btn" data-si>${esc(si)}</button><button type="button" class="btn sec" data-cerrar-dialogo>Cancelar</button></div>`);
+  let hecho = false;
+  d.querySelector('[data-si]').addEventListener('click', () => { hecho = true; d.close(); alAceptar(); });
+  d.addEventListener('close', () => { if (!hecho) alCancelar?.(); });
+}
+
+// Si algo falla al cargar o guardar, se avisa en vez de quedarse sin respuesta
+addEventListener('unhandledrejection', (e) => {
+  if (e.reason?.message === 'sin sesión' || e.reason?.estado === 401) return;
+  const c = $('.contenido');
+  if (!c || c.querySelector('.aviso-falla')) return;
+  const t = e.reason?.estado ? e.reason.message : 'No pudimos completar la acción. Revisa tu conexión e inténtalo de nuevo.';
+  if (c.querySelector('[role=status]')?.textContent === 'Cargando…') c.innerHTML = '';
+  c.insertAdjacentHTML('afterbegin', `<div class="msj error aviso-falla" role="alert">${esc(t)} <a href="">Recargar</a></div>`);
+});
 
 // Reemplazos de los antiguos manejadores en línea (la CSP no permite onclick/onerror en el HTML)
 document.addEventListener('click', (e) => {
