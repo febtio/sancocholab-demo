@@ -197,10 +197,11 @@ export function animarCifras(raiz) {
   const correr = (el) => {
     const fin = Number(el.dataset.cifra) || 0;
     if (quieto || fin === 0) return pintar(el, fin);
-    const dur = 1400;
+    let dur = 1400;
     let t0 = null; // se toma del primer cuadro: así nunca hay valores negativos
-    const paso = (t) => { t0 ??= t; const k = Math.min(1, Math.max(0, (t - t0) / dur)); pintar(el, fin * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(paso); };
+    const paso = (t) => { t0 ??= t; const k = Math.min(1, Math.max(0, dur ? (t - t0) / dur : 1)); pintar(el, fin * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(paso); };
     requestAnimationFrame(paso);
+    setTimeout(() => { dur = 0; pintar(el, fin); }, dur + 300); // si el equipo es lento, la cifra correcta aparece igual
   };
   if (!('IntersectionObserver' in window)) return els.forEach(correr);
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { correr(e.target); io.unobserve(e.target); } }), { threshold: 0.4 });
